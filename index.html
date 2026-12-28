@@ -64,13 +64,7 @@ const esc=t=>t.replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
 /* صدا */
 function audio(){try{ac=ac||new AudioContext();ac.resume()}catch(e){}}
 function tone(f,at,d,type='sine',v=.15){if(!ac)return;const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+at;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)}
-function clap(){if(!ac)return;const sr=ac.sampleRate,len=sr*.045|0,buf=ac.createBuffer(1,len,sr),d=buf.getChannelData(0);
- for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.exp(-i/(sr*.008));
- const out=ac.createDynamicsCompressor(),t0=ac.currentTime+.05;out.connect(ac.destination);
- // چند نفر که هرکدام منظم دست می‌زنند
- for(let p=0;p<9;p++){const freq=900+Math.random()*1600,gap=.19+Math.random()*.08;
-  for(let t=Math.random()*.2;t<2.2;t+=gap+Math.random()*.02){const n=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();n.buffer=buf;f.type='bandpass';f.frequency.value=freq;f.Q.value=.8;g.gain.value=1.3*Math.min(1,(2.3-t)*1.4);n.connect(f).connect(g).connect(out);n.start(t0+t)}}}
-const good=()=>{[659,784,1047].forEach((f,i)=>tone(f,i*.12,.3));clap()};
+const good=()=>{[659,880,1319].forEach((f,i)=>tone(f,i*.13,i==2?.6:.25,'sine',.3))};
 const bad=()=>{tone(180,0,.3,'sawtooth');tone(130,.3,.5,'sawtooth')};
 
 const miss=i=>{S.err=S.err||{};S.err[i]=(S.err[i]||0)+1;save()};
