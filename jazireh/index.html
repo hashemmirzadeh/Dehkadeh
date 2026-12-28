@@ -88,14 +88,14 @@ const ortho=(r,n,f)=>{const m=I();m[0]=m[5]=1/r;m[10]=-2/(f-n);m[14]=-(f+n)/(f-n
 const cv=$('cv'),gl=cv.getContext('webgl2',{antialias:true});
 const VS=`#version 300 es
 layout(location=0)in vec3 p;layout(location=1)in vec3 n;layout(location=2)in vec4 c;
-uniform mat4 m,vp,lvp;uniform float time,water;out vec3 wn,wp;out vec4 col,lp;
+uniform mat4 m,vp,lvp;uniform float time,water;out vec3 wn,wp,op;out vec4 col,lp;
 void main(){vec4 w=m*vec4(p,1.);vec3 nn=mat3(m)*n;
  w.x+=sin(time*1.7+w.x*.6+w.z*.4)*c.a*.14;
  if(water>0.){float a=w.x*.45+time,b=w.z*.6+time*1.3;w.y+=(sin(a)+sin(b))*.11;nn=vec3(-cos(a)*.12,1.,-cos(b)*.14);}
- wp=w.xyz;wn=nn;col=c;lp=lvp*w;gl_Position=vp*w;}`;
+ op=p;wp=w.xyz;wn=nn;col=c;lp=lvp*w;gl_Position=vp*w;}`;
 const FS=`#version 300 es
 precision highp float;precision highp sampler2DShadow;
-in vec3 wn,wp;in vec4 col,lp;uniform vec3 eye,sun,pl;uniform float fade;uniform float water,time,glow;uniform sampler2DShadow sh;out vec4 o;
+in vec3 wn,wp,op;in vec4 col,lp;uniform float txt;uniform sampler2D sg;uniform vec3 eye,sun,pl;uniform float fade;uniform float water,time,glow;uniform sampler2DShadow sh;out vec4 o;
 float h(vec2 v){return fract(sin(dot(v,vec2(12.9,78.2)))*43758.5);}
 float noise(vec2 v){vec2 i=floor(v),f=fract(v);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}
 void main(){
@@ -113,13 +113,14 @@ void main(){
   c=mix(vec3(.2,.82,.8),vec3(.04,.32,.62),smoothstep(30.,55.,r))*(.75+.3*lit)+sp*.9;
   float foam=smoothstep(.62,.8,noise(wp.xz*1.3+time*.4))*(1.-smoothstep(29.5,33.,r));c=mix(c,vec3(1),foam);a=.93;}
  c+=glow*col.rgb;
- float fog=smoothstep(45.,110.,length(eye-wp));c=mix(c,vec3(.66,.86,.98),fog);
+  float fog=smoothstep(45.,110.,length(eye-wp));c=mix(c,vec3(.66,.86,.98),fog);
+ if(txt>0.){vec4 t=texture(sg,vec2(op.x,1.-op.y));if(t.a<.05)discard;c=t.rgb*(.85+.25*lit);a=t.a;}
  o=vec4(c,a);}`;
 function shader(t,s){const x=gl.createShader(t);gl.shaderSource(x,s);gl.compileShader(x);if(!gl.getShaderParameter(x,gl.COMPILE_STATUS))throw gl.getShaderInfoLog(x);return x}
 let prog,U={},sfb,sdepth;
 function init(){
  prog=gl.createProgram();gl.attachShader(prog,shader(gl.VERTEX_SHADER,VS));gl.attachShader(prog,shader(gl.FRAGMENT_SHADER,FS));gl.linkProgram(prog);gl.useProgram(prog);
- for(const n of ['m','vp','lvp','time','water','eye','sun','glow','sh','pl','fade'])U[n]=gl.getUniformLocation(prog,n);
+ for(const n of ['m','vp','lvp','time','water','eye','sun','glow','sh','pl','fade','txt','sg'])U[n]=gl.getUniformLocation(prog,n);
  sdepth=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,sdepth);gl.texStorage2D(gl.TEXTURE_2D,1,gl.DEPTH_COMPONENT24,1536,1536);
  for(const [k,v] of [[gl.TEXTURE_COMPARE_MODE,gl.COMPARE_REF_TO_TEXTURE],[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,k,v);
  sfb=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,sfb);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.TEXTURE_2D,sdepth,0);gl.bindFramebuffer(gl.FRAMEBUFFER,null);
@@ -180,7 +181,7 @@ function buildWorld(){
   ball(w,x,2.3,z,1.15,1.05,1.15,g,.1);for(let k=0;k<6;k++)ball(w,x+Math.cos(k)*.8,2.1+rr(-.2,.8),z+Math.sin(k)*.8,.65,.6,.65,k%2?g:'#6cc057',.16);solid.push([x,z,.55])}
  // اسکله و تابلو
  for(let i=0;i<10;i++)add(w,CYL,M(T(0,.05,25+i*.75),R(2,1.5708),T(0,-1.6,0),Sc(.17,3.2,.17)),i%2?'#a5713f':'#8d5d33');
- cyl(w,2,0,4,.09,1.4,'#8d5d33');cyl(w,3.6,0,4,.09,1.4,'#8d5d33');add(w,CYL,M(T(2.8,1.45,4),Sc(1.25,.6,.09)),'#e8b765');
+ 
  world=mesh(w);
  const s=[],G=110,q=(i,j)=>[-75+i*150/G,-.55,-75+j*150/G,0,1,0];const sq=[];for(let i=0;i<G;i++)for(let j=0;j<G;j++)sq.push(q(i,j),q(i,j+1),q(i+1,j+1),q(i,j),q(i+1,j+1),q(i+1,j));
  add(s,sq,I(),'#2299cc');sea=mesh(s);
@@ -229,9 +230,23 @@ function buildBoy(){
   for(let k=0;k<9;k++)add(b,BALL,M(T(-.36+k*.09,.92+Math.sin(k)*.05+k*.008,.2),R(2,-.55),R(0,-.4),Sc(.13,.3,.17)),k%2?'#4a362a':'#3a2a22')});
 }
 
+function paintSign(){
+ const c=document.createElement('canvas');c.width=1024;c.height=300;const x=c.getContext('2d');
+ x.direction='rtl';x.textAlign='center';x.textBaseline='middle';x.font='800 132px Vazirmatn,Tahoma';
+ x.lineJoin='round';x.lineWidth=16;x.strokeStyle='#fff6dc';x.strokeText('جزیره‌ی گیاه‌شناسی',512,158,980);x.fillStyle='#4a2408';x.fillText('جزیره‌ی گیاه‌شناسی',512,158,980);
+ gl.activeTexture(gl.TEXTURE1);signT=signT||gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,signT);
+ gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,c);gl.generateMipmap(gl.TEXTURE_2D);
+ gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.activeTexture(gl.TEXTURE0);gl.uniform1i(U.sg,1);
+}
+function sign(){ // دو طرف تابلو
+ gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.uniform1f(U.txt,1);
+ draw(signM,M(T(1.3,1.29,4.1),Sc(3,.88,1)));draw(signM,M(T(4.3,1.29,3.9),R(1,Math.PI),Sc(3,.88,1)));
+ gl.uniform1f(U.txt,0);gl.disable(gl.BLEND);
+}
+
 /* ───── رسم ───── */
 function draw(m,mat,glow=0,water=0){gl.uniformMatrix4fv(U.m,false,mat);gl.uniform1f(U.glow,glow);gl.uniform1f(U.water,water);gl.bindVertexArray(m.vao);gl.drawArrays(gl.TRIANGLES,0,m.n)}
-let flyM,ringM,starM,fading=0,cam=null,look=null,focus=-1;
+let flyM,ringM,starM,signM,signT,boardM,fading=0,cam=null,look=null,focus=-1;
 function scene(t){
  gl.uniform1f(U.fade,fading);
  draw(world,I());
@@ -241,6 +256,7 @@ function scene(t){
   else if(mode!='ask')draw(starM,M(T(P[i][3],(i==7?4.3:3.4)+Math.sin(t*3+i)*.2,P[i][4]),R(1,t),Sc(.22,.45,.22)),.35)});
  if(near>=0&&mode!='ask')draw(ringM,M(T(P[near][3],.2,P[near][4]),R(0,1.5708),Sc(1.75+Math.sin(t*5)*.08,1.75+Math.sin(t*5)*.08,.6)),.8);
  gl.uniform1f(U.fade,0);
+ draw(boardM,I());
  // پسرک
  if(mode=='ask')return;
  const mv=walk.moving,a=mv?Math.sin(walk.t):0,bob=mv?Math.abs(Math.cos(walk.t))*.08:Math.sin(t*2)*.012;
@@ -265,7 +281,7 @@ function render(t){
  gl.bindTexture(gl.TEXTURE_2D,null);gl.bindFramebuffer(gl.FRAMEBUFFER,sfb);gl.viewport(0,0,1536,1536);gl.clear(gl.DEPTH_BUFFER_BIT);gl.uniformMatrix4fv(U.vp,false,lvp);scene(t);
  gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.bindTexture(gl.TEXTURE_2D,sdepth);gl.viewport(0,0,W,H);gl.clearColor(.56,.83,1,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
  gl.uniformMatrix4fv(U.vp,false,mul(persp(.86,W/H,.5,160),view(cam,look)));
- fading=mode=='ask'?.68:.93;scene(t);fading=0;draw(cloud,R(1,t*.008),.12);
+ fading=mode=='ask'?.68:.93;scene(t);fading=0;sign();draw(cloud,R(1,t*.008),.12);
  gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);draw(sea,I(),0,1);gl.disable(gl.BLEND);
 }
 function minimap(){
@@ -357,7 +373,10 @@ function start(d){
  if(!gl){menu('<div>این مرورگر گرافیک سه‌بعدی را پشتیبانی نمی‌کند.</div>');return}
  init();buildWorld();plants=P.map((_,i)=>buildPlant(i));buildBoy();
  const one=f=>{const b=[];f(b);return mesh(b)};
- starM=one(b=>ball(b,0,0,0,1,1,1,'#ffd23f'));ringM=one(b=>add(b,TORUS,I(),'#fff27a'));flyM=['#ff7ac0','#ffd23f','#62c8ff'].map(c=>one(b=>ball(b,0,0,0,1,1,1,c)));
+ starM=one(b=>ball(b,0,0,0,1,1,1,'#ffd23f'));ringM=one(b=>add(b,TORUS,I(),'#fff27a'));
+ boardM=one(w=>{cyl(w,2,0,4,.09,1.4,'#8d5d33');cyl(w,3.6,0,4,.09,1.4,'#8d5d33');add(w,CYL,M(T(2.8,1.25,4),Sc(1.6,.95,.09)),'#e8b765')});
+ signM=one(b=>add(b,[[0,0],[1,0],[1,1],[0,0],[1,1],[0,1]].map(([x,y])=>[x,y,0,0,0,1]),I(),'#ffffff'));
+ paintSign();document.fonts?.load('800 132px Vazirmatn','جزیره').then(paintSign,()=>{});flyM=['#ff7ac0','#ffd23f','#62c8ff'].map(c=>one(b=>ball(b,0,0,0,1,1,1,c)));
  d.playing?close():intro();hud();requestAnimationFrame(loop);
 }
 
