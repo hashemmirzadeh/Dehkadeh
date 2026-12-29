@@ -29,6 +29,8 @@ table{width:100%;border-collapse:collapse;background:#fff;font-size:14px}th{back
 .cut .pad{display:none}
 #card a.go{font:800 20px Vazirmatn,Tahoma;text-decoration:none;border-radius:99px;padding:12px 28px;background:#3a9a4a;color:#fff;box-shadow:0 4px 0 #1f5c2a}
 #card button.go:disabled{background:#b9bfb5;color:#fff;box-shadow:0 4px 0 #8c9288}
+.fig{height:66px;vertical-align:middle;margin:0 8px;direction:ltr}
+.bit{height:26px;vertical-align:middle}
 </style>
 </head>
 <body>
@@ -44,24 +46,47 @@ const fa=n=>n.toLocaleString('fa-IR'),$=id=>document.getElementById(id);
 // [متن سؤال، جواب، دو گزینه‌ی دیگر، تصویر یا الگو، نوع]
 const rand=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
 const mix=a=>{for(let i=a.length-1;i>0;i--){const j=rand(0,i);[a[i],a[j]]=[a[j],a[i]]}return a};
-const near=(v,max=20)=>mix([v-2,v-1,v+1,v+2].filter(n=>n>=0&&n<=max)).slice(0,2);
+const near=(v,max=9)=>mix([v-2,v-1,v+1,v+2].filter(n=>n>=0&&n<=max)).slice(0,2);
+// تقارن: نیمه‌ی راستِ هر شکل (محور در x=0)
+const HALF={
+ heart:['M0-22C10-48 50-42 46-10C43 14 18 30 0 46Z','#e8352c'],
+ butterfly:['M0-24C14-52 54-46 46-14C42 0 24 2 10 2C36 4 46 22 34 36C22 48 6 34 0 16Z','#9a55d5'],
+ tree:['M0-48L28-12H16L40 22H9V46H0Z','#2f9a46'],
+ star:['M0-48L12-15L46-14L19 7L29 41L0 21Z','#f0a500'],
+ house:['M0-44L44-8H34V42H0Z','#3f7fd0'],
+ mushroom:['M0-42C30-42 48-18 46 2H18V44H0Z','#e8772a']};
+const halfSvg=k=>`<svg class="bit" viewBox="-4 -52 56 104"><path d="${HALF[k][0]}" fill="${HALF[k][1]}"/></svg>`;
+const symFig=k=>`<svg class="fig" viewBox="-54 -54 108 108"><path d="${HALF[k][0]}" fill="${HALF[k][1]}" transform="scale(-1,1)"/><rect x="3" y="-50" width="49" height="100" rx="8" fill="#fff" stroke="#999" stroke-width="2" stroke-dasharray="6 5"/><text x="28" y="12" font-size="36" text-anchor="middle">؟</text><path d="M0-54V54" stroke="#d81f1f" stroke-width="3" stroke-dasharray="7 5"/></svg>`;
+const swatch=h=>`<svg class="bit" viewBox="0 0 20 20"><rect x="1" y="1" width="18" height="18" rx="3" fill="${h}" stroke="#333" stroke-width="1.5"/></svg>`;
+const boardFig=([a,b,n,hole])=>{let g='';for(let i=0;i<n*n;i++){const x=i%n,y=i/n|0;g+=`<rect x="${x*20}" y="${y*20}" width="20" height="20" fill="${i==hole?'#fff':(x+y)%2?b:a}" stroke="#555"/>`;if(i==hole)g+=`<text x="${x*20+10}" y="${y*20+16}" font-size="16" text-anchor="middle" fill="#d81f1f">؟</text>`}return`<svg class="fig" viewBox="-1 -1 ${n*20+2} ${n*20+2}">${g}</svg>`};
+const INK=['#222222','#ffffff','#e8352c','#2f7fd0','#ffc814','#2f9a46','#9a55d5'];
+const DOTS=['🔴','🔵','🟢','🟡','🟣','🟠'],THINGS=['🍎','🍌','🍓','⭐','🌸','🐟','🐱','⚽','🚗','🎈'];
+function sequence(set){
+ const [a,b,c]=mix([...set]),unit=mix([[a,b],[a,a,b],[a,b,b],[a,b,c]])[0],len=unit.length*2+rand(0,unit.length-1),
+  seq=Array.from({length:len},(_,i)=>unit[i%unit.length]),v=unit[len%unit.length];
+ return['بعدی کدام است؟',v,[a,b,c].filter(x=>x!=v).slice(0,2),seq.join(''),'pattern'];
+}
 const MAKE={
- count(){const n=rand(3,10),e=mix(['🍎','⭐','🐟','🌸','⚽','🍓'])[0];return['چند تا است؟',n,near(n),e.repeat(n),'count']},
- add(){const a=rand(1,9),b=rand(1,Math.min(9,15-a));return[`${fa(a)} + ${fa(b)} = ؟`,a+b,near(a+b),'','add']},
- sub(){const a=rand(3,15),b=rand(1,Math.min(a-1,6));return[`${fa(a)} − ${fa(b)} = ؟`,a-b,near(a-b),'','sub']},
- next(){const n=rand(2,19);return[`بعد از ${fa(n)} چه عددی است؟`,n+1,near(n+1),'','order']},
- prev(){const n=rand(2,20);return[`قبل از ${fa(n)} چه عددی است؟`,n-1,near(n-1),'','order']},
- big(){const [x,y,z]=mix([...Array(21).keys()]).slice(0,3).sort((p,q)=>q-p);return['کدام عدد بزرگ‌تر است؟',x,[y,z],'','compare']},
- small(){const [x,y,z]=mix([...Array(21).keys()]).slice(0,3).sort((p,q)=>p-q);return['کدام عدد کوچک‌تر است؟',x,[y,z],'','compare']},
+ count(){const n=rand(3,9),e=mix(['🍎','⭐','🐟','🌸','⚽','🍓'])[0];return['چند تا است؟',n,near(n),e.repeat(n),'count']},
+ add(){const a=rand(1,8),b=rand(1,9-a);return[`${fa(a)} + ${fa(b)} = ؟`,a+b,near(a+b),'','add']},
+ sub(){const a=rand(2,9),b=rand(1,a-1);return[`${fa(a)} − ${fa(b)} = ؟`,a-b,near(a-b),'','sub']},
+ next(){const n=rand(1,8);return[`بعد از ${fa(n)} چه عددی است؟`,n+1,near(n+1),'','order']},
+ prev(){const n=rand(2,9);return[`قبل از ${fa(n)} چه عددی است؟`,n-1,near(n-1),'','order']},
+ big(){const [x,y,z]=mix([...Array(10).keys()]).slice(0,3).sort((p,q)=>q-p);return['کدام عدد بزرگ‌تر است؟',x,[y,z],'','compare']},
+ small(){const [x,y,z]=mix([...Array(10).keys()]).slice(0,3).sort((p,q)=>p-q);return['کدام عدد کوچک‌تر است؟',x,[y,z],'','compare']},
  shape(){const [t,v]=mix([['سه ضلع دارد','🔺'],['چهار ضلع دارد','🟦'],['گرد است','🔵']])[0];return[`کدام شکل ${t}؟`,v,['🔺','🟦','🔵'].filter(x=>x!=v),'','shape']},
- pattern(){const [a,b,c]=mix(['🔴','🟢','🟡','🍎','🍌','⭐','🌸']),k=rand(0,1),seq=k?[a,a,b,a,a,b,a,a]:[a,b,a,b,a],v=k?b:b;return['بعدی کدام است؟',v,[a,c],seq.join(''),'pattern']}
+ colors(){return sequence(DOTS)},
+ things(){return sequence(THINGS)},
+ sym(){const [k,x,y]=mix(Object.keys(HALF));return['نیمه‌ی دیگر کدام است؟','~'+k,['~'+x,'~'+y],k,'sym']},
+ board(){const [a,b,c]=mix([...(rand(0,1)?['#222222','#ffffff']:mix(INK.slice(2))),...[]]).concat(mix(INK.slice(2))).filter((v,i,l)=>l.indexOf(v)==i),n=rand(3,4),hole=rand(0,n*n-1),x=hole%n,y=hole/n|0,v=(x+y)%2?b:a;
+  return['کدام رنگ جا افتاده؟',v,[v==a?b:a,c],[a,b,n,hole],'board']}
 };
 function makeQuestions(){
- const kinds=mix(['count','count','add','add','sub','sub',mix(['next','prev'])[0],mix(['big','small'])[0],'shape','pattern','add',mix(['sub','next','prev','big','small'])[0]]),seen=new Set();
- return kinds.map(k=>{let q,t=0;do q=MAKE[k]();while(seen.has(q[0]+q[1]+q[3])&&++t<30);seen.add(q[0]+q[1]+q[3]);return q});
+ const kinds=mix(['count','add','add','sub','sub',mix(['next','prev','big','small'])[0],'shape','colors','things','sym','sym','board']),seen=new Set();
+ return kinds.map(k=>{let q,t=0,key;do{q=MAKE[k]();key=q[0]+q[1]+q[3]}while(seen.has(key)&&++t<30);seen.add(key);return q});
 }
 let Q=makeQuestions();
-const show=v=>typeof v=='number'?fa(v):v;
+const show=v=>typeof v=='number'?fa(v):v[0]=='~'?halfSvg(v.slice(1)):v[0]=='#'?swatch(v):v;
 const N=Q.length,STEP=720,G=520,END=N*STEP+420;
 let name='',idx=0,miss=[],tried=[],stars=[],p={x:60,y:G,vx:0,vy:0,face:1,walk:0},key={},play=false,msg='',msgT=0,cam=0,W,H,s,ac;
 const cv=$('cv'),c=cv.getContext('2d'),img={};
@@ -75,7 +100,7 @@ const bad=()=>{tone(180,0,.25,'sawtooth',.15);tone(130,.25,.4,'sawtooth',.15)};
 function say(t){msg=t;msgT=2.5}
 const score=i=>Math.max(0,50-5*(miss[i]||0));
 // جمع و تفریق در سطر جدا و از چپ به راست
-const ask=q=>q[4]=='pattern'?`${q[0]}<span class="ex" dir="ltr">${q[3]} ❓</span>`:q[0].includes('=')?`حاصل چند می‌شود؟<span class="ex" dir="ltr">${q[0]}</span>`:q[0];
+const ask=q=>q[4]=='sym'?`${q[0]} ${symFig(q[3])}`:q[4]=='board'?`${q[0]} ${boardFig(q[3])}`:q[4]=='pattern'?`${q[0]}<span class="ex" dir="ltr">${q[3]} ❓</span>`:q[0].includes('=')?`حاصل چند می‌شود؟<span class="ex" dir="ltr">${q[0]}</span>`:q[0];
 function hud(){
  const q=Q[idx];$('q').innerHTML=q?ask(q)+(q[4]=='count'?' '+q[3]:''):'به قلعه‌ی دانش برو! 🏰';
  $('st').textContent=`${name}  |  سؤال ${fa(Math.min(idx+1,N))} از ${fa(N)}  |  امتیاز ${fa([...Array(idx)].reduce((t,_,i)=>t+score(i),0))}  |  🪙 ${fa(stars.length)}`;
@@ -134,7 +159,7 @@ const HATS=['','کلاه قرمز 🧢','کلاه جادوگر 🎩','تاج ط�
 const hatLevel=()=>Math.min(3,Math.floor(idx/3));
 let clock=0,bits=[],bird={x:0,y:300},tip='',tipT=0,streak=0,world=0;
 const tell=(t,s=3)=>{tip=t;tipT=s};
-const HINT={count:'یکی‌یکی بشمار!',add:'با انگشت‌هایت روی هم بشمار!',sub:'از عدد اول به عقب بشمار!',order:'عددها را پشت سر هم بگو!',compare:'کدام بیشتر است؟ خوب نگاه کن!',shape:'ضلع‌ها را بشمار!',pattern:'الگو را بلند بخوان!'};
+const HINT={count:'یکی‌یکی بشمار!',add:'با انگشت‌هایت روی هم بشمار!',sub:'از عدد اول به عقب بشمار!',order:'عددها را پشت سر هم بگو!',compare:'کدام بیشتر است؟ خوب نگاه کن!',shape:'ضلع‌ها را بشمار!',pattern:'الگو را بلند بخوان!',sym:'دو نیمه باید مثل هم باشند!',board:'رنگ‌ها یکی در میان هستند!'};
 function party(x,y){for(let i=0;i<70;i++)bits.push({x,y,vx:(Math.random()-.5)*520,vy:-Math.random()*520,c:`hsl(${Math.random()*360},90%,60%)`,t:1.6})}
 function hat(h){ // کلاه روی سر پسرک
  const n=hatLevel(),y=-h*.93;if(!n)return;
@@ -201,7 +226,11 @@ function render(){
   if(i>=idx){round(gx-6,G-140,62,14,6,'#7d4a1f');round(gx-6,G-55,62,14,6,'#7d4a1f');txt('🔒',gx+24,G-95,28)}}
  if(idx<N)opts(idx).forEach((v,k)=>{const bx=idx*STEP+300+k*105,by=300+Math.sin(Date.now()/400+k*2)*5,off=tried.includes(v);
   c.globalAlpha=off?.3:1;c.strokeStyle='#666';c.lineWidth=2;c.beginPath();c.moveTo(bx,by+38);c.quadraticCurveTo(bx+10,by+55,bx,by+70);c.stroke();
-  disc(bx,by,38,['#ff6b6b','#ffd23f','#b57bf0'][k]);disc(bx-13,by-15,8,'#fff8');if(typeof v=='string')disc(bx,by,28,'#fff');txt(off?'✖':show(v),bx,by+3,34);c.globalAlpha=1});
+  disc(bx,by,38,['#ff6b6b','#ffd23f','#b57bf0'][k]);disc(bx-13,by-15,8,'#fff8');if(typeof v=='string')disc(bx,by,30,'#fff');
+  if(off)txt('✖',bx,by+3,34);
+  else if(v[0]=='~'){const [d,f]=HALF[v.slice(1)];c.save();c.translate(bx-12,by);c.scale(.52,.52);c.fillStyle=f;c.fill(new Path2D(d));c.restore();c.fillStyle='#d81f1f';c.fillRect(bx-14,by-27,2,54)}
+  else if(v[0]=='#'){round(bx-18,by-18,36,36,6,'#333');round(bx-16,by-16,32,32,5,v)}
+  else txt(show(v),bx,by+3,typeof v=='number'?34:30);c.globalAlpha=1});
  // قلعه‌ی دانش
  const X=END-40;c.fillStyle='#fff';c.strokeStyle='#9aa3b5';c.lineWidth=3;
  for(const [x,y,w,h] of [[0,-170,50,170],[130,-170,50,170],[40,-110,100,110],[65,-210,50,100]]){c.fillRect(X+x,G+y,w,h);c.strokeRect(X+x,G+y,w,h)}
