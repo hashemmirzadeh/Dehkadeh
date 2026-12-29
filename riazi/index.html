@@ -77,13 +77,14 @@ const MAKE={
  shape(){const [t,v]=mix([['سه ضلع دارد','🔺'],['چهار ضلع دارد','🟦'],['گرد است','🔵']])[0];return[`کدام شکل ${t}؟`,v,['🔺','🟦','🔵'].filter(x=>x!=v),'','shape']},
  colors(){return sequence(DOTS)},
  things(){return sequence(THINGS)},
+ nine(){return['۹ − ۷ = ؟',2,near(2),'','sub']},
  sym(){const [k,x,y]=mix(Object.keys(HALF));return['نیمه‌ی دیگر کدام است؟','~'+k,['~'+x,'~'+y],k,'sym']},
  board(){const [a,b,c]=mix([...(rand(0,1)?['#222222','#ffffff']:mix(INK.slice(2))),...[]]).concat(mix(INK.slice(2))).filter((v,i,l)=>l.indexOf(v)==i),n=rand(3,4),hole=rand(0,n*n-1),x=hole%n,y=hole/n|0,v=(x+y)%2?b:a;
   return['کدام رنگ جا افتاده؟',v,[v==a?b:a,c],[a,b,n,hole],'board']}
 };
 function makeQuestions(){
- const kinds=mix(['count','add','add','sub','sub',mix(['next','prev','big','small'])[0],'shape','colors','things','sym','sym','board']),seen=new Set();
- return kinds.map(k=>{let q,t=0,key;do{q=MAKE[k]();key=q[0]+q[1]+q[3]}while(seen.has(key)&&++t<30);seen.add(key);return q});
+ const kinds=mix(['count','add','add','sub','sub',mix(['next','prev','big','small'])[0],'shape','colors','things','sym','sym','nine']),seen=new Set(['۹ − ۷ = ؟']);
+ return kinds.map(k=>{let q,t=0,key;do{q=MAKE[k]();key=q[4]=='sub'?q[0]:q[0]+q[1]+q[3]}while(k!='nine'&&seen.has(key)&&++t<30);seen.add(key);return q});
 }
 let Q=makeQuestions();
 const show=v=>typeof v=='number'?fa(v):v[0]=='~'?halfSvg(v.slice(1)):v[0]=='#'?swatch(v):v;
