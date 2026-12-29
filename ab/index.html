@@ -108,10 +108,17 @@ const ALL=ZONES.flatMap(z=>z.list),TRASH=['🥤','🛍️','🥫','🍾','📄',
 
 /* ───── جهان ───── */
 const H=400,GAP=190;let zx=0;
-ZONES.forEach((z,n)=>{z.x=zx;z.w=520+z.list.length*GAP;z.list.forEach((s,i)=>{s.zone=n;s.x=zx+420+i*GAP;s.y=s.animal?(i%2?150:215):(i%2?250:130)});zx+=z.w});
-const WORLD=zx,Z6=ZONES[5];
+ZONES.forEach((z,n)=>{z.x=zx;z.w=520+z.list.length*GAP;zx+=z.w});
+const WORLD=zx,LESSONS=ZONES.map(z=>z.list.filter(s=>!s.animal)),ANIMALS=ZONES.flatMap(z=>z.list.filter(s=>s.animal)),SLOTS=ZONES.map(z=>z.list.filter(s=>s.animal).length),Z6=ZONES[5];
 const trash=TRASH.map((e,i)=>({e,x:Z6.x+260+i*170,y:[320,90,200,330,100,310][i]}));
 let S={name:'',done:[],err:{},trash:[],x:120,y:200},mode='menu',ac,msgT=0,msg='';
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+// جانوران به‌طور تصادفی بین بخش‌ها پخش می‌شوند و ترتیب سؤال‌های هر بخش هم تصادفی است
+function layout(){
+ const ok=S.order&&S.order.length==ZONES.length&&S.order.flat().length==ALL.length&&ALL.every(s=>S.order.flat().includes(s.id));
+ if(!ok){const an=shuffle(ANIMALS);S.order=LESSONS.map((l,n)=>shuffle([...l,...an.splice(0,SLOTS[n])]).map(s=>s.id))}
+ ZONES.forEach((z,n)=>{z.list=S.order[n].map(id=>ALL.find(s=>s.id==id));z.list.forEach((s,i)=>{s.zone=n;s.x=z.x+420+i*GAP;s.y=i%2?245:140})});
+}
 const has=id=>S.done.includes(id),zoneDone=n=>ZONES[n].list.every(s=>has(s.id))&&(!ZONES[n].trash||S.trash.length==trash.length);
 const zoneNow=()=>{let n=0;while(n<ZONES.length-1&&zoneDone(n))n++;return n};
 const finished=()=>ZONES.every((_,n)=>zoneDone(n));
@@ -155,7 +162,7 @@ function next(n){
 function report(){
  good();const total=ALL.reduce((t,s)=>t+score(s.id),0);
  menu(`<h2>🏆 نگهبان دریا!</h2><h3>کارنامه‌ی ${esc(S.name)}</h3><div style="color:#d81f1f;font-weight:800">امتیاز: ${fa(total)} از ${fa(ALL.length*50)}</div><table><tr><th>بخش</th><th>اشتباه</th><th>امتیاز</th></tr>${ZONES.map(z=>`<tr><td>${z.name}</td><td>${fa(z.list.reduce((t,s)=>t+(S.err[s.id]||0),0))}</td><td>${fa(z.list.reduce((t,s)=>t+score(s.id),0))} از ${fa(z.list.length*50)}</td></tr>`).join('')}</table>${ALL.some(s=>S.err[s.id])?`<h3>دوباره تمرین کن</h3><table>${ALL.filter(s=>S.err[s.id]).map(s=>`<tr><td>${s.animal?s.title:s.q}</td><td>${fa(S.err[s.id])}</td></tr>`).join('')}</table>`:'<div>🌟 بدون هیچ اشتباه!</div>'}<div>💧 آب و دریا را پاک نگه داریم.</div><button id="again">شنای دوباره</button>`);
- $('again').onclick=()=>{S={name:S.name,done:[],err:{},trash:[],x:120,y:200};save();intro()};
+ $('again').onclick=()=>{S={name:S.name,done:[],err:{},trash:[],x:120,y:200};layout();save();intro()};
 }
 function intro(){
  menu(`<h2>🌊 دنیای شگفت‌انگیز آب</h2><div>با لباس غواصی شنا کن 🤿<br>به هر حباب که برسی یک سؤال داری.<br>با اهرم شنا کن.</div><input id="nm" maxlength="20" placeholder="نامت را بنویس" autocomplete="off" aria-label="نام"><button id="go">${S.done.length?'ادامه‌ی شنا':'شیرجه'} ▶</button>`);
@@ -257,7 +264,7 @@ function start(d){
  try{Object.assign(S,JSON.parse(localStorage.getItem('waterworld'))||{})}catch(e){}
  if(!S.name)try{S.name=JSON.parse(localStorage.getItem('scienceisland')).name||''}catch(e){}
  if(d.S)S=d.S;
- size();intro();requestAnimationFrame(loop);
+ layout();save();size();intro();requestAnimationFrame(loop);
 }
 window.claude?.hot?.snapshot?.(()=>({S}));
 window.claude?.hot?.ready?window.claude.hot.ready.then(d=>start(d||{})):start({});
