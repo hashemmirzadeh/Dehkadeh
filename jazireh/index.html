@@ -216,16 +216,17 @@ function buildPlant(i){
  if(i==17){soil();for(let j=0;j<11;j++){const x=rr(-.7,.7),z=rr(-.7,.7),h=rr(.55,.95);cyl(b,x,0,z,.028,h,'#4e8f4a',.15);for(let k=0;k<10;k++)leaf(b,x,h*(.25+k*.078),z,.15-k*.006,.1-k*.004,k*1.57+j,.2,k%2?'#35b56a':'#6fd68c',.35)}}
  return{still:mesh(b),up:u.length?mesh(u):null};
 }
-function buildBoy(){
+function buildBoy(diver){
+ const C=(a,b)=>diver?b:a;
  const part=(f)=>{const b=[];f(b);return mesh(b)};
- parts.leg=part(b=>{cyl(b,0,-.55,0,.14,.57,'#8f949c');ball(b,0,-.6,.09,.19,.13,.3,'#e8742a');ball(b,0,-.65,.14,.2,.07,.28,'#ffffff')});
- parts.arm=part(b=>{cyl(b,0,-.55,0,.11,.58,'#ee6a22');cyl(b,0,-.57,0,.12,.1,'#c4521a');ball(b,0,-.67,0,.12,.14,.11,'#f2bd94')});
- parts.body=part(b=>{ball(b,0,1.02,0,.38,.44,.29,'#ee6a22');ball(b,0,1.05,.17,.15,.34,.15,'#d8331f');for(const s of [-1,1])cyl(b,s*.16,.72,.27,.018,.62,'#ffffff',0,s*.02);
-  ball(b,0,1.05,-.32,.3,.34,.2,'#2c3550');ball(b,0,.72,0,.3,.17,.24,'#8f949c');ball(b,0,1.38,-.1,.3,.14,.22,'#d85a18')});
+ parts.leg=part(b=>{cyl(b,0,-.55,0,.14,.57,C('#8f949c','#163a5f'));if(diver){ball(b,0,-.65,.36,.24,.04,.55,'#10c3a3');ball(b,0,-.6,.05,.17,.12,.2,'#0d8f78')}else{ball(b,0,-.6,.09,.19,.13,.3,'#e8742a');ball(b,0,-.65,.14,.2,.07,.28,'#ffffff')}});
+ parts.arm=part(b=>{cyl(b,0,-.55,0,.11,.58,C('#ee6a22','#163a5f'));cyl(b,0,-.57,0,.12,.1,C('#c4521a','#ff6a2b'));ball(b,0,-.67,0,.12,.14,.11,'#f2bd94')});
+ parts.body=part(b=>{ball(b,0,1.02,0,.38,.44,.29,C('#ee6a22','#163a5f'));ball(b,0,1.05,.17,.15,.34,.15,C('#d8331f','#ff6a2b'));for(const s of [-1,1])cyl(b,s*.16,.72,.27,.018,.62,'#ffffff',0,s*.02);
+  if(diver){cyl(b,0,.7,-.42,.19,.75,'#ffcc29');ball(b,0,1.45,-.42,.19,.12,.19,'#ffcc29')}else ball(b,0,1.05,-.32,.3,.34,.2,'#2c3550');ball(b,0,.72,0,.3,.17,.24,C('#8f949c','#163a5f'));ball(b,0,1.38,-.1,.3,.14,.22,C('#d85a18','#10304f'))});
  parts.head=part(b=>{ball(b,0,.47,0,.52,.5,.47,'#f5c29a');for(const s of [-1,1]){ball(b,s*.52,.42,0,.1,.14,.07,'#eeb088');
    ball(b,s*.2,.45,.43,.1,.12,.06,'#ffffff');ball(b,s*.2,.44,.485,.062,.075,.035,'#3a2012');ball(b,s*.18,.47,.515,.022,.022,.012,'#ffffff');
    add(b,TORUS,M(T(s*.22,.45,.53),Sc(.17,.16,.17)),'#241a14');ball(b,s*.21,.69,.42,.13,.033,.05,'#2a1b12');ball(b,s*.3,.3,.41,.09,.05,.03,'#ee9a85')}
-  cyl(b,.055,.46,.55,.018,.11,'#241a14',0,1.5708);ball(b,0,.32,.48,.075,.06,.06,'#e8a47c');ball(b,0,.19,.44,.11,.03,.03,'#a8453a');
+  cyl(b,.055,.46,.55,.018,.11,'#241a14',0,1.5708);if(diver){for(const s of [-1,1])add(b,TORUS,M(T(s*.22,.45,.57),Sc(.23,.21,.2)),'#10b5d6');cyl(b,.45,.2,.4,.045,.75,'#ff5a36',.1)}ball(b,0,.32,.48,.075,.06,.06,'#e8a47c');ball(b,0,.19,.44,.11,.03,.03,'#a8453a');
   ball(b,0,.7,-.08,.57,.4,.52,'#3a2a22');ball(b,0,.45,-.2,.53,.44,.38,'#3a2a22');
   for(let k=0;k<9;k++)add(b,BALL,M(T(-.36+k*.09,.92+Math.sin(k)*.05+k*.008,.2),R(2,-.55),R(0,-.4),Sc(.13,.3,.17)),k%2?'#4a362a':'#3a2a22')});
 }
@@ -246,6 +247,18 @@ function sign(){ // دو طرف تابلو
 
 /* ───── رسم ───── */
 function draw(m,mat,glow=0,water=0){gl.uniformMatrix4fv(U.m,false,mat);gl.uniform1f(U.glow,glow);gl.uniform1f(U.water,water);gl.bindVertexArray(m.vao);gl.drawArrays(gl.TRIANGLES,0,m.n)}
+let diveT=0;
+const AB='https://hashemmirzadeh.github.io/Dehkadeh/ab/';
+function dive(){$('joy').hidden=true;buildBoy(true);$('menu').hidden=$('ask').hidden=true;mode='dive';diveT=0;pos=[0,21];face=0;yaw=0;cam=look=null;hint('به سوی اسکله!',3)}
+function diveStep(dt){
+ diveT+=dt;
+ if(pos[1]<31&&diveT<9){pos=[0,Math.min(31,pos[1]+dt*3.6)];walk.moving=true;walk.t+=dt*10;yaw+=(1.35-yaw)*Math.min(1,dt*1.6)}
+ else{walk.moving=false;if(!diveT0){diveT0=diveT;tone(400,0,.25,'triangle',.2);tone(600,.15,.3,'triangle',.2)}
+  const k=Math.min(1,(diveT-diveT0-.4)/1.4);if(k>0){pos=[0,31+k*5];jump=k*9-k*k*13;pitch=k*2.7;
+   if(k>.75&&!splash){splash=true;[160,120,90].forEach((f,i)=>tone(f,i*.08,.5,'sawtooth',.12))}
+   if(k==1&&mode=='dive'){mode='gone';const d=document.createElement('div');d.className='veil';d.style.background='#0b6fa8';d.innerHTML=`<div class="card"><h2>💦 شیرجه!</h2><a href="${AB}" style="font-weight:800;font-size:18px">ورود به دنیای شگفت‌انگیز آب 🌊</a></div>`;$('game').appendChild(d);setTimeout(()=>location.href=AB,1400)}}}
+}
+let diveT0=0,jump=0,pitch=0,splash=false;
 let flyM,ringM,starM,signM,signT,boardM,fading=0,cam=null,look=null,focus=-1;
 function scene(t){
  gl.uniform1f(U.fade,fading);
@@ -260,7 +273,7 @@ function scene(t){
  // پسرک
  if(mode=='ask')return;
  const mv=walk.moving,a=mv?Math.sin(walk.t):0,bob=mv?Math.abs(Math.cos(walk.t))*.08:Math.sin(t*2)*.012;
- const root=M(T(pos[0],bob,pos[1]),R(1,face),Sc(1.15,1.15,1.15));
+ const root=M(T(pos[0],bob+jump,pos[1]),R(1,face),R(0,pitch),Sc(1.15,1.15,1.15));
  for(const s of [-1,1]){draw(parts.leg,M(root,T(s*.17,.68,0),R(0,a*s*.65)));draw(parts.arm,M(root,T(s*.45,1.29,0),R(2,s*.2),R(0,-a*s*.65)))}
  draw(parts.body,root);draw(parts.head,M(root,T(0,1.38,0),R(2,a*.03)));
  for(let i=0;i<14;i++){const cx=P[i][3]+Math.sin(t*.7+i*2)*2,cz=P[i][4]+Math.cos(t*.9+i)*2,at=M(T(cx,1.6+Math.sin(t*3+i)*.4,cz),R(1,t+i));
@@ -309,8 +322,11 @@ function intro(){
  $('go').onclick=()=>{const v=$('nm').value.trim();if(!v)return $('nm').focus();S.name=v;save();document.activeElement.blur();
   try{ac=ac||new AudioContext();ac.resume()}catch(e){}
   try{document.documentElement.requestFullscreen?.().then(()=>screen.orientation?.lock?.('landscape').catch(()=>{}),()=>{})}catch(e){}
-  close();hint('نقطه‌های زردِ نقشه گیاهان هستند.')};
+  if(S.done.length==N)return report();close();hint('نقطه‌های زردِ نقشه گیاهان هستند.')};
 }
+function suit(n,w){const art='<rect width="60" height="120" fill="#dff6ff"/><circle cx="30" cy="17" r="12" fill="#163a5f"/><rect x="21" y="12" width="18" height="9" rx="4" fill="#9fe8ff" stroke="#10b5d6" stroke-width="2"/><path d="M16 31h28l9 34-8 2-6-22v30l5 30H34l-4-27-4 27H16l5-30V45l-6 22-8-2z" fill="#163a5f"/><path d="M21 33h18M30 33v36" stroke="#ff6a2b" stroke-width="3"/><path d="M15 105h11l2 12H6zM45 105H34l-2 12h22z" fill="#10c3a3"/>';
+ let t='';for(let k=n;k<N;k++){const x=k%3*20,y=(k/3|0)*20;t+=`<rect x="${x}" y="${y}" width="20" height="20" fill="#b9c4cc" stroke="#fff"/><text x="${x+10}" y="${y+15}" font-size="13" text-anchor="middle" fill="#fff">؟</text>`}
+ return `<svg viewBox="0 0 60 120" width="${w}" aria-label="پازل لباس غواصی">${art}${t}</svg>`}
 const photo=i=>`<img class="photo" src="${IMG[i]}" alt="عکس ${P[i][0]}">`;
 function ask(i){
  mode='ask';focus=i;joy.x=joy.y=0;face=Math.atan2(P[i][3]-pos[0],P[i][4]-pos[1]);
@@ -319,15 +335,16 @@ function ask(i){
  $('askc').querySelectorAll('button').forEach(b=>b.onclick=()=>{
   if(+b.dataset.k!=P[i][1]){bad();S.err[i]=(S.err[i]||0)+1;save();b.disabled=true;b.style.opacity=.35;$('m').textContent='دوباره با دقت نگاه کن!';return}
   good();S.done.push(i);save();hud();if(P[i][1]==0){pull[i]=0}
-  $('askc').innerHTML=`${photo(i)}<div class="side"><h2>👏 آفرین!</h2><div><b>${P[i][0]}</b>: ${CAT[P[i][1]]}</div><div>${P[i][2]}</div><button id="c">ادامه ▶</button></div>`;
+  $('askc').innerHTML=`${photo(i)}<div class="side"><h2>👏 آفرین!</h2><div><b>${P[i][0]}</b>: ${CAT[P[i][1]]}</div><div>${P[i][2]}</div><div style="display:flex;align-items:center;gap:8px">${suit(S.done.length,44)}<b style="font-size:13px">🧩 یک تکه از لباس غواصی!<br>${fa(S.done.length)} از ${fa(N)}</b></div><button id="c">ادامه ▶</button></div>`;
   $('c').onclick=()=>{if(S.done.length==N)return report();close()};
  });
 }
 function report(){
  good();
  const total=P.reduce((t,_,i)=>t+score(i),0);
- menu(`<h2>🏆 کاوشگر جزیره!</h2><h3>کارنامه‌ی ${esc(S.name)}</h3><div style="color:#d81f1f;font-weight:800">امتیاز: ${fa(total)} از ${fa(N*50)}</div><table><tr><th>گیاه</th><th>اشتباه</th><th>امتیاز</th></tr>${ORD.map(k=>`<tr><th colspan="3">${CAT[k]}</th></tr>`+P.map((p,i)=>p[1]==k?`<tr><td>${p[0]}</td><td>${fa(S.err[i]||0)}</td><td>${fa(score(i))}</td></tr>`:'').join('')).join('')}</table><div>🚫 هیچ گیاه ناشناسی را نچش.</div><button id="again">گشت دوباره</button>`);
- $('again').onclick=()=>{S={name:S.name,done:[],err:{}};pull={};pos=[0,3];save();intro()};
+ menu(`<h2>🏆 کاوشگر جزیره!</h2><h3>کارنامه‌ی ${esc(S.name)}</h3><div style="color:#d81f1f;font-weight:800">امتیاز: ${fa(total)} از ${fa(N*50)}</div><table><tr><th>گیاه</th><th>اشتباه</th><th>امتیاز</th></tr>${ORD.map(k=>`<tr><th colspan="3">${CAT[k]}</th></tr>`+P.map((p,i)=>p[1]==k?`<tr><td>${p[0]}</td><td>${fa(S.err[i]||0)}</td><td>${fa(score(i))}</td></tr>`:'').join('')).join('')}</table><div>🚫 هیچ گیاه ناشناسی را نچش.</div>${suit(N,80)}<b>لباس غواصی کامل شد!</b><button id="dive">🤿 بپوش و شیرجه بزن</button><button id="again">گشت دوباره</button>`);
+ $('dive').onclick=dive;
+ $('again').onclick=()=>{S={name:S.name,done:[],err:{}};pull={};pos=[0,3];buildBoy();save();intro()};
 }
 
 /* ───── کنترل‌ها ───── */
@@ -349,8 +366,8 @@ addEventListener('resize',size);
 
 function step(dt){
  let x=joy.x+(key.ArrowRight?1:0)-(key.ArrowLeft?1:0),y=joy.y+(key.ArrowDown?1:0)-(key.ArrowUp?1:0);
- const l=Math.hypot(x,y);walk.moving=mode=='play'&&l>.15;
- if(walk.moving){if(l>1){x/=l;y/=l}
+ const l=Math.hypot(x,y);if(mode!='dive'&&mode!='gone')walk.moving=mode=='play'&&l>.15;
+ if(walk.moving&&mode=='play'){if(l>1){x/=l;y/=l}
   const wx=x*Math.cos(yaw)+y*Math.sin(yaw),wz=-x*Math.sin(yaw)+y*Math.cos(yaw);
   let nx=pos[0]+wx*6*dt,nz=pos[1]+wz*6*dt;
   for(const [sx,sz,r] of [...solid,...P.map(p=>[p[3],p[4],1.25])]){const d=Math.hypot(nx-sx,nz-sz),m=r+.35;if(d<m&&d>0){nx=sx+(nx-sx)/d*m;nz=sz+(nz-sz)/d*m}}
@@ -360,6 +377,7 @@ function step(dt){
  }
  near=P.findIndex((p,i)=>!S.done.includes(i)&&Math.hypot(p[3]-pos[0],p[4]-pos[1])<3);
  $('look').hidden=!(near>=0&&mode=='play');
+ if(mode=='dive')diveStep(dt);
  for(const i in pull)pull[i]=Math.min(1,pull[i]+dt*1.3);
  if(msgT>0&&(msgT-=dt)<=0)$('hint').textContent='';
 }
