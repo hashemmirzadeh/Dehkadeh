@@ -28,6 +28,7 @@ input{font:800 22px Vazirmatn,Tahoma;text-align:center;width:100%;padding:6px;bo
 table{width:100%;border-collapse:collapse;background:#fff;font-size:14px}th{background:#ffd23f}td,th{border:1px solid #e0a63a;padding:3px}
 .cut .pad{display:none}
 #card a.go{font:800 20px Vazirmatn,Tahoma;text-decoration:none;border-radius:99px;padding:12px 28px;background:#3a9a4a;color:#fff;box-shadow:0 4px 0 #1f5c2a}
+#card button.go:disabled{background:#b9bfb5;color:#fff;box-shadow:0 4px 0 #8c9288}
 </style>
 </head>
 <body>
@@ -228,7 +229,7 @@ function voyage(dt){
  bird.x+=(p.x-80-bird.x)*Math.min(1,dt*3);bird.y+=(G-190+Math.sin(clock*3)*12-bird.y)*Math.min(1,dt*3);
  if(sail>9&&!arrived){arrived=true;good();party(x+80,260);
   try{if(!localStorage.getItem('scienceisland'))localStorage.setItem('scienceisland',JSON.stringify({name,done:[],err:{}}))}catch(e){}
-  card(`<h2>🏝️ به جزیره‌ی گیاه‌شناسی رسیدیم!</h2><a class="go" href="${ISLAND}">ورود به جزیره 🌿</a><button id="again">بازی ریاضی از اول</button>`);
+  card(`<h2>🏝️ به جزیره‌ی گیاه‌شناسی رسیدیم!</h2><button class="go" disabled>ورود به جزیره 🔒</button><div style="font-weight:800;color:#2f7d3a">به‌زودی خانم معلم جزیره را برای ورود کاوشگران کوچک آماده می‌کند 🌿</div><button id="again">بازی ریاضی از اول</button>`);
   $('again').onclick=restart;}
  for(const b of bits){b.t-=dt;b.vy+=700*dt;b.x+=b.vx*dt;b.y+=b.vy*dt}bits=bits.filter(b=>b.t>0);
 }
