@@ -43,6 +43,7 @@ table{width:100%;border-collapse:collapse;background:#fff;font-size:13px}th{back
 @keyframes fade{from{opacity:0}}@keyframes spin{to{transform:rotate(360deg)}}
 @keyframes fly{0%{transform:translate(0,0) scale(.3);opacity:1}100%{transform:translate(var(--x),var(--y)) scale(1.3) rotate(180deg);opacity:0}}
 @keyframes pop{from{transform:scale(0) rotate(-200deg)}}@keyframes float{50%{transform:translateY(-8px)}}
+.gift{background:linear-gradient(90deg,#7b2ff7,#f72f8e);color:#fff;font-weight:800;border-radius:14px;padding:3px 14px;border:2px solid #ffd23f;line-height:1.6}.gift small{display:block;font-size:12px}
 </style>
 </head>
 <body>
@@ -186,7 +187,7 @@ const media=s=>s.pic?`<img class="pic" src="${IMG[s.pic]}" alt="عکس">`:s.cycl
 function ask(s){
  mode='ask';joy.x=joy.y=0;const c=$('askc'),wide=s.pic||s.cycle!=null;c.className='card'+(wide?' wide':'');
  let order=s.o.map((_,i)=>i);if(s.mix!==false)order.sort(()=>Math.random()-.5);
- c.innerHTML=`${media(s)}<div class="side">${s.emoji&&s.cycle==null?`<div class="big">${s.emoji}</div>`:''}<h3>${s.title}</h3><div>${s.q}</div><div class="grid">${order.map(i=>`<button data-k="${i}">${s.o[i]}</button>`).join('')}</div><div id="m"></div></div>`;
+ c.innerHTML=`${media(s)}<div class="side">${s.emoji&&s.cycle==null?`<div class="big">${s.emoji}</div>`:''}${s.animal?'<div class="gift">🎁 سؤال جایزه‌دار!<small>تحقیق کن و یک جایزه‌ی شگفت‌انگیز ببر</small></div>':''}<h3>${s.title}</h3><div>${s.q}</div><div class="grid">${order.map(i=>`<button data-k="${i}">${s.o[i]}</button>`).join('')}</div><div id="m"></div></div>`;
  $('ask').hidden=false;$('ask').scrollTop=0;
  c.querySelectorAll('button').forEach(b=>b.onclick=()=>{
   if(+b.dataset.k!=s.a){bad();S.err[s.id]=(S.err[s.id]||0)+1;save();b.disabled=true;b.style.opacity=.35;$('m').textContent='دوباره با دقت!';return}
