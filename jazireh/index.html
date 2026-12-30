@@ -36,6 +36,35 @@ table{width:100%;border-collapse:collapse;background:#fff;font-size:13px}th{back
 </style>
 </head>
 <body>
+<style>
+.gb{position:fixed;z-index:80;inset:0;pointer-events:none;direction:rtl;font-family:Vazirmatn,Tahoma,sans-serif}
+#game .gb{position:absolute}
+.gb.modal{pointer-events:auto;background:#0b1b3a99}
+.gbw{position:absolute;right:8px;top:40px;display:flex;flex-direction:row;align-items:flex-start;gap:12px}
+.gb.modal .gbw{right:50%;top:50%;transform:translate(50%,-50%);width:min(94%,440px);justify-content:center}
+.gbw svg{width:64px;flex:none;animation:gbf 1.6s ease-in-out infinite;pointer-events:auto}
+.gbc{position:relative;pointer-events:auto;background:#fff;color:#2b1406;border:3px solid #2f7fd0;border-radius:26px;padding:8px 14px;font-weight:800;font-size:13px;line-height:1.8;text-align:center;max-width:240px;box-shadow:0 6px 16px #0006}
+.gb.modal .gbc{max-width:330px;font-size:15px}
+.gbc:after,.gbc:before{content:"";position:absolute;background:#fff;border:3px solid #2f7fd0;border-radius:50%;width:10px;height:10px;right:-15px;top:22px}
+.gbc:before{width:5px;height:5px;right:-24px;top:34px}
+.gbc:empty{display:none}
+.gbc button{display:inline-block;margin-top:6px;font:800 14px Vazirmatn,Tahoma;border:0;border-radius:99px;padding:5px 20px;background:#ffd23f;color:#3a2400;box-shadow:0 3px 0 #b88a00}
+@keyframes gbf{50%{transform:translateY(-9px)}}
+</style>
+<script>
+// پرنده‌ی راهنما: پیام‌ها در ابر فکری
+function guideBird(modal){
+ const el=document.createElement('div');el.className='gb'+(modal?' modal':'');
+ el.innerHTML='<div class="gbw"><svg viewBox="-40 -40 80 70" aria-label="پرنده‌ی راهنما"><path d="M-6-2L-30-22L8-6z" fill="#2f7fd0"/><circle r="20" fill="#4cb3f0"/><circle cx="3" cy="7" r="12" fill="#fff3c4"/><circle cx="9" cy="-7" r="7" fill="#fff"/><circle cx="11" cy="-7" r="3.5" fill="#222"/><path d="M17-3L34 2L17 8z" fill="#ff9d2e"/><path d="M-4 3L-24 12L6 8z" fill="#6cc8ff"/></svg><div class="gbc"></div></div>';
+ (document.getElementById('game')||document.body).appendChild(el);
+ const c=el.querySelector('.gbc');let timer;
+ return {el,
+  say(t,sec){clearTimeout(timer);c.innerHTML=t;timer=setTimeout(()=>c.innerHTML='',(sec||5)*1000)},
+  talk(lines,done){const step=i=>{if(i>=lines.length){c.innerHTML='';return done&&done()}c.innerHTML=lines[i]+'<br><button>'+(i<lines.length-1?'بعدی':'باشه')+' ▶</button>';c.querySelector('button').onclick=()=>step(i+1)};step(0)},
+  remove(){el.remove()}};
+}
+</script>
+
 <div id="rot" style="position:fixed;inset:0;z-index:99;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;background:#10243f;color:#fff;text-align:center;direction:rtl;font-family:Vazirmatn,Tahoma,sans-serif;line-height:1.9">
 <div style="font-size:64px">📱🔒</div>
 <div style="font-size:20px;font-weight:800;max-width:420px">لطفاً حالت چرخش خودکار صفحه‌ی گوشی را خاموش کنید تا بازی بهتر اجرا شود.</div>
@@ -255,7 +284,7 @@ function sign(){ // دو طرف تابلو
 function draw(m,mat,glow=0,water=0){gl.uniformMatrix4fv(U.m,false,mat);gl.uniform1f(U.glow,glow);gl.uniform1f(U.water,water);gl.bindVertexArray(m.vao);gl.drawArrays(gl.TRIANGLES,0,m.n)}
 let diveT=0;
 const AB='https://hashemmirzadeh.github.io/Dehkadeh/ab/';
-function dive(){$('joy').hidden=true;buildBoy(true);$('menu').hidden=$('ask').hidden=true;mode='dive';diveT=0;pos=[0,21];face=0;yaw=0;cam=look=null;hint('به سوی اسکله!',3)}
+function dive(){$('joy').hidden=true;buildBoy(true);$('menu').hidden=$('ask').hidden=true;mode='dive';diveT=0;pos=[0,21];face=0;yaw=0;cam=look=null;hint('',0);bird();guide.say('بدو به سوی اسکله و شیرجه بزن! من هم می‌آیم. 🌊',5)}
 function diveStep(dt){
  diveT+=dt;
  if(pos[1]<31&&diveT<9){pos=[0,Math.min(31,pos[1]+dt*3.6)];walk.moving=true;walk.t+=dt*10;yaw+=(1.35-yaw)*Math.min(1,dt*1.6)}
@@ -322,13 +351,16 @@ const hud=()=>$('top').textContent=`${S.name}  🌱 ${fa(S.done.length)} از ${
 const hint=(t,s=4)=>{$('hint').textContent=t;msgT=s};
 function close(){$('ask').hidden=$('menu').hidden=true;mode='play';hud()}
 function menu(h){mode='menu';$('ask').hidden=true;joy.x=joy.y=0;$('menuc').innerHTML=h;$('menu').hidden=false;$('menu').scrollTop=0}
+let guide=null;
+function bird(){if(guide)return;guide=guideBird(false);guide.el.querySelector('.gbw').style.top='150px';
+ guide.el.querySelector('svg').onclick=()=>guide.say(S.done.length<N?`هنوز ${fa(N-S.done.length)} گیاه مانده. به گیاه نزدیک شو و «بررسی» را بزن. ریشه، ساقه، برگ یا میوه؟`:'لباس غواصی کامل شد! آماده‌ی شیرجه شو. 🤿',6)}
 function intro(){
  menu(`<h2>🏝️ جزیره‌ی علوم</h2><div>گیاهان را پیدا کن و بگو کدام بخششان خوردنی است.<br>با اهرم راه برو. با کشیدن انگشت روی صفحه، دور و برت را ببین.</div><input id="nm" maxlength="20" placeholder="نامت را بنویس" autocomplete="off" aria-label="نام"><button id="go">${S.done.length?'ادامه‌ی گشت':'شروع گشت'} ▶</button>`);
  $('nm').value=S.name;
  $('go').onclick=()=>{const v=$('nm').value.trim();if(!v)return $('nm').focus();S.name=v;save();document.activeElement.blur();
   try{ac=ac||new AudioContext();ac.resume()}catch(e){}
   try{document.documentElement.requestFullscreen?.().then(()=>screen.orientation?.lock?.('landscape').catch(()=>{}),()=>{})}catch(e){}
-  if(S.done.length==N)return report();close();hint('نقطه‌های زردِ نقشه گیاهان هستند.')};
+  if(S.done.length==N)return report();close();bird();guide.say('سلام! من پرنده‌ی راهنما هستم. 🐦 نقطه‌های زردِ نقشه گیاهان‌اند. اگر کمک خواستی روی من بزن.',7)};
 }
 function suit(n,w){const art='<rect width="60" height="120" fill="#dff6ff"/><circle cx="30" cy="17" r="12" fill="#163a5f"/><rect x="21" y="12" width="18" height="9" rx="4" fill="#9fe8ff" stroke="#10b5d6" stroke-width="2"/><path d="M16 31h28l9 34-8 2-6-22v30l5 30H34l-4-27-4 27H16l5-30V45l-6 22-8-2z" fill="#163a5f"/><path d="M21 33h18M30 33v36" stroke="#ff6a2b" stroke-width="3"/><path d="M15 105h11l2 12H6zM45 105H34l-2 12h22z" fill="#10c3a3"/>';
  let t='';for(let k=n;k<N;k++){const x=k%3*20,y=(k/3|0)*20;t+=`<rect x="${x}" y="${y}" width="20" height="20" fill="#b9c4cc" stroke="#fff"/><text x="${x+10}" y="${y+15}" font-size="13" text-anchor="middle" fill="#fff">؟</text>`}
@@ -342,7 +374,7 @@ function ask(i){
   if(+b.dataset.k!=P[i][1]){bad();S.err[i]=(S.err[i]||0)+1;save();b.disabled=true;b.style.opacity=.35;$('m').textContent='دوباره با دقت نگاه کن!';return}
   good();S.done.push(i);save();hud();if(P[i][1]==0){pull[i]=0}
   $('askc').innerHTML=`${photo(i)}<div class="side"><h2>👏 آفرین!</h2><div><b>${P[i][0]}</b>: ${CAT[P[i][1]]}</div><div>${P[i][2]}</div><div style="display:flex;align-items:center;gap:8px">${suit(S.done.length,44)}<b style="font-size:13px">🧩 یک تکه از لباس غواصی!<br>${fa(S.done.length)} از ${fa(N)}</b></div><button id="c">ادامه ▶</button></div>`;
-  $('c').onclick=()=>{if(S.done.length==N)return report();close()};
+  $('c').addEventListener('click',()=>{if(guide&&mode!='dive')guide.say(['آفرین! 👏','عالی بود! یک تکه‌ی دیگر از لباس غواصی. 🧩','خانم معلم به تو افتخار می‌کند. 🌷'][S.done.length%3],3)});$('c').onclick=()=>{if(S.done.length==N)return report();close()};
  });
 }
 function report(){

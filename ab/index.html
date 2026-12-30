@@ -44,6 +44,7 @@ table{width:100%;border-collapse:collapse;background:#fff;font-size:13px}th{back
 @keyframes fly{0%{transform:translate(0,0) scale(.3);opacity:1}100%{transform:translate(var(--x),var(--y)) scale(1.3) rotate(180deg);opacity:0}}
 @keyframes pop{from{transform:scale(0) rotate(-200deg)}}@keyframes float{50%{transform:translateY(-8px)}}
 .gift{background:linear-gradient(90deg,#7b2ff7,#f72f8e);color:#fff;font-weight:800;border-radius:14px;padding:3px 14px;border:2px solid #ffd23f;line-height:1.6}.gift small{display:block;font-size:12px}
+#hint{bottom:auto;white-space:normal;width:max-content;max-width:260px;text-align:center;background:#fff;color:#0d2b45;border:3px solid #2f7fd0;border-radius:22px;line-height:1.8}
 </style>
 </head>
 <body>
@@ -155,6 +156,8 @@ cuttle:['🌈','لباس رنگین‌کمان','رنگت عوض می‌شود �
 dolphin:['🎵','آواز دلفین','دوستانت را صدا می‌زنی تا کمک کنند.','#6fe3e0'],
 whale:['💪','نیروی نهنگ','پرش‌های خیلی بلند می‌زنی.','#7aa8ff'],
 orca:['👁️','چشم تیزبین','گنج‌های پنهان را پیدا می‌کنی.','#ffffff']};
+// توضیح هر قدرت متناسب با بچه‌غول آتشی
+for(const [ids,w] of [['clown turtle cuttle dolphin','💧 مثل قطره‌ی خاموش‌کن نمی‌گذارد غول آتشی امتیازت را بخورد.'],['white shell jelly orca','🔮 مثل مروارید دانایی در جزیره‌ی غول راهنمایی‌ات می‌کند.'],['tuna whale crab octo','🌊 مثل موج بزرگ آتش غول را دو برابر خاموش می‌کند.']])for(const id of ids.split(' '))POW[id][2]=w;
 // قدرت‌ها جدا ذخیره می‌شوند تا بازی‌های بعدی هم بتوانند آن‌ها را بخوانند
 const powers=()=>{try{return JSON.parse(localStorage.getItem('magicpowers'))||[]}catch(e){return[]}};
 const grant=ids=>{try{localStorage.setItem('magicpowers',JSON.stringify([...new Set([...powers(),...ids])]))}catch(e){}};
@@ -205,8 +208,25 @@ function next(n){
 }
 function report(){
  good();const Q=ALL.filter(s=>!s.animal),total=Q.reduce((t,s)=>t+score(s.id),0),got=mine();
- menu(`<h2>🏆 نگهبان دریا!</h2><h3>کارنامه‌ی ${esc(S.name)}</h3><div style="color:#d81f1f;font-weight:800">امتیاز: ${fa(total)} از ${fa(Q.length*50)}</div><table><tr><th>بخش</th><th>اشتباه</th><th>امتیاز</th></tr>${ZONES.map(z=>{const l=z.list.filter(s=>!s.animal);return `<tr><td>${z.name}</td><td>${fa(l.reduce((t,s)=>t+(S.err[s.id]||0),0))}</td><td>${fa(l.reduce((t,s)=>t+score(s.id),0))} از ${fa(l.length*50)}</td></tr>`}).join('')}</table>${Q.some(s=>S.err[s.id])?`<h3>دوباره تمرین کن</h3><table>${Q.filter(s=>S.err[s.id]).map(s=>`<tr><td>${s.q}</td><td>${fa(S.err[s.id])}</td></tr>`).join('')}</table>`:'<div>🌟 بدون هیچ اشتباه!</div>'}<h3>🎁 قدرت‌های جادویی تو (${fa(got.length)})</h3><div class="pows">${got.map(id=>`<span style="--c:${POW[id][3]}">${POW[id][0]}<small>${POW[id][1]}</small></span>`).join('')}</div><div>💧 آب و دریا را پاک نگه داریم.</div><button id="again">شنای دوباره</button>`);
+ menu(`<h2>🏆 نگهبان دریا!</h2><h3>کارنامه‌ی ${esc(S.name)}</h3><div style="color:#d81f1f;font-weight:800">امتیاز: ${fa(total)} از ${fa(Q.length*50)}</div><table><tr><th>بخش</th><th>اشتباه</th><th>امتیاز</th></tr>${ZONES.map(z=>{const l=z.list.filter(s=>!s.animal);return `<tr><td>${z.name}</td><td>${fa(l.reduce((t,s)=>t+(S.err[s.id]||0),0))}</td><td>${fa(l.reduce((t,s)=>t+score(s.id),0))} از ${fa(l.length*50)}</td></tr>`}).join('')}</table>${Q.some(s=>S.err[s.id])?`<h3>دوباره تمرین کن</h3><table>${Q.filter(s=>S.err[s.id]).map(s=>`<tr><td>${s.q}</td><td>${fa(S.err[s.id])}</td></tr>`).join('')}</table>`:'<div>🌟 بدون هیچ اشتباه!</div>'}<h3>🎁 قدرت‌های جادویی تو (${fa(got.length)})</h3><div class="pows">${got.map(id=>`<span style="--c:${POW[id][3]}">${POW[id][0]}<small>${POW[id][1]}</small></span>`).join('')}</div><div>💧 آب و دریا را پاک نگه داریم.</div><button id="exit">🌋 از آب بیرون برو: جزیره‌ی غول ریاضی</button><button id="again">شنای دوباره</button>`);
+ $('exit').onclick=surface;
  $('again').onclick=()=>{S={name:S.name,done:[],err:{},trash:[],x:120,y:200};layout();save();intro()};
+}
+// پسرک از آب بیرون می‌آید و وارد جزیره‌ی غول ریاضی می‌شود
+const GHOUL='https://hashemmirzadeh.github.io/Dehkadeh/ghool/';
+function surface(){$('ask').hidden=$('menu').hidden=true;mode='surface';$('joy').hidden=true;$('top').textContent='';hint('بیا بالا! مقصد بعدی: جزیره‌ی غول ریاضی 🌋',8);out={t:0};face=1}
+let out=null;
+function surfaceScene(t,dt){
+ out.t+=dt;const k=out.t,sea=Math.min(H*.62,-60+k*150),shore=W*.62;
+ let x,y;tilt=0;kick+=dt*10;
+ if(k<2){x=W*.28+k*30;y=330-k*55}else if(k<3.4){const a=(k-2)/1.4;x=W*.28+60+(shore+40-W*.28-60)*a;y=220+(246-220)*a-Math.sin(a*3.14)*130}else{x=shore+40+Math.min(W*.16,(k-3.4)*70);y=246;if(x>=shore+40+W*.16)kick=0}
+ const sky=g.createLinearGradient(0,0,0,sea);sky.addColorStop(0,'#2a1248');sky.addColorStop(1,'#ff8a2a');g.fillStyle=sky;g.fillRect(0,0,W,H);
+ const vx=W*.82;g.fillStyle='#4a1a20';g.beginPath();g.moveTo(vx-190,300);g.lineTo(vx-30,80);g.lineTo(vx+30,80);g.lineTo(vx+190,300);g.fill();circle(vx,82,22,'#ffb01f');for(let i=0;i<10;i++){const a=(t*.7+i/10)%1;circle(vx+(i-5)*12*a,78-a*70+a*a*50,4*(1-a)+1,'#ffd23f')}
+ g.fillStyle='#1579b0dd';g.fillRect(0,sea,W,H-sea);g.strokeStyle='#dff6ff';g.lineWidth=3;g.beginPath();for(let i=0;i<=W;i+=10)g[i?'lineTo':'moveTo'](i,sea+Math.sin(i*.05+t*3)*5);g.stroke();
+ g.fillStyle='#5a3a36';g.beginPath();g.moveTo(shore-20,H);g.lineTo(shore,300);g.lineTo(W,300);g.lineTo(W,H);g.fill();g.fillStyle='#a06a52';g.fillRect(shore,296,W-shore,10);
+ S.x=x;S.y=y;const c0=cam;cam=0;boy(t);birdTank(t);cam=c0;
+ if(k>2&&k<2.5)for(let i=0;i<8;i++)circle(W*.28+60+(i-4)*9,sea-Math.random()*40,3,'#fff');
+ if(k>6&&mode=='surface'){mode='gone';const d=document.createElement('div');d.className='veil';d.innerHTML=`<div class="card"><h2>🌋 رسیدی!</h2><a href="${GHOUL}" style="font-weight:800;font-size:18px">ورود به جزیره‌ی غول ریاضی ▶</a></div>`;$('game').appendChild(d);setTimeout(()=>location.href=GHOUL,1500)}
 }
 function intro(){
  menu(`<h2>🌊 دنیای شگفت‌انگیز آب</h2><div>با لباس غواصی شنا کن 🤿<br>به هر حباب که برسی یک سؤال داری.<br>با اهرم شنا کن.</div><input id="nm" maxlength="20" placeholder="نامت را بنویس" autocomplete="off" aria-label="نام"><button id="go">${S.done.length?'ادامه‌ی شنا':'شیرجه'} ▶</button>`);
@@ -214,7 +234,23 @@ function intro(){
  $('go').onclick=()=>{const v=$('nm').value.trim();if(!v)return $('nm').focus();S.name=v;save();document.activeElement.blur();
   try{ac=ac||new AudioContext();ac.resume()}catch(e){}
   try{document.documentElement.requestFullscreen?.().then(()=>screen.orientation?.lock?.('landscape').catch(()=>{}),()=>{})}catch(e){}
-  if(finished())return report();close();hint('به طرف حباب‌ها شنا کن.')};
+  if(finished())return report();close();hint('من پرنده‌ی راهنما هستم 🐦 و از اکسیژنِ تو نفس می‌کشم. به طرف حباب‌ها شنا کن!',7)};
+}
+
+/* ───── پرنده‌ی راهنما در مخزن شیشه‌ای ───── */
+const tank={x:40,y:160};
+function birdTank(t){
+ tank.x+=(S.x-face*96-tank.x)*.06;tank.y+=(S.y-52+Math.sin(t*2.2)*8-tank.y)*.06;const {x,y}=tank;
+ g.strokeStyle='#ff8a2a';g.lineWidth=5;g.lineCap='round';g.beginPath();g.moveTo(S.x-face*32,S.y-4);g.bezierCurveTo(S.x-face*62,S.y+46,x+face*4,y+66,x,y+27);g.stroke();
+ circle(x,y,28,'#cdf4ff55');
+ g.save();g.translate(x,y+3);g.scale(face*.78,.78);const f=Math.sin(t*9)*7;
+ g.fillStyle='#2f7fd0';g.beginPath();g.moveTo(-5,-2);g.lineTo(-23,-13-f);g.lineTo(6,-4);g.fill();circle(0,0,16,'#4cb3f0');circle(3,6,10,'#fff3c4');circle(8,-6,5.5,'#fff');circle(9,-6,2.8,'#222');
+ g.fillStyle='#ff9d2e';g.beginPath();g.moveTo(14,-3);g.lineTo(26,1);g.lineTo(14,6);g.fill();g.restore();
+ g.strokeStyle='#e8fbff';g.lineWidth=2.5;g.beginPath();g.arc(x,y,28,0,7);g.stroke();circle(x-12,y-14,5,'#ffffffcc');
+ g.fillStyle='#9aa7b4';g.beginPath();g.roundRect(x-12,y+24,24,9,3);g.fill();
+ for(let i=0;i<3;i++){const a=(t*.8+i/3)%1;circle(x+14+Math.sin(a*8)*3,y-6-a*16,1.5+a,'#ffffffaa')}
+ // ابر فکریِ پیام‌ها بالای مخزن
+ const h=$('hint');if(h.textContent){const k=$('game').clientHeight/H,vw=$('game').clientWidth,w=h.offsetWidth;h.style.left=Math.max(w/2+6,Math.min(vw-w/2-6,(x-cam)*k))+'px';h.style.top=Math.max(34,(y-44)*k-h.offsetHeight)+'px'}
 }
 
 /* ───── کنترل‌ها ───── */
@@ -286,7 +322,7 @@ function boy(t){
 }
 function render(t){
  cam+=(Math.max(0,Math.min(WORLD-W,S.x-W*.42))-cam)*.12;
- g.setTransform(scale,0,0,scale,0,0);background(t);g.translate(-cam,0);floor(t);
+ g.setTransform(scale,0,0,scale,0,0);if(mode=='surface'||mode=='gone'){surfaceScene(t,1/60);return}background(t);g.translate(-cam,0);floor(t);
  // عنوان بخش‌ها و دیواره‌های حبابی
  ZONES.forEach((z,n)=>{if(z.x+z.w<cam-100||z.x>cam+W+100)return;
   g.direction='rtl';g.textAlign='center';g.font='800 22px Vazirmatn,Tahoma';g.fillStyle='#fff';g.fillText(`${fa(n+1)}. ${z.name}`,z.x+200,70);
@@ -297,7 +333,7 @@ function render(t){
   g.strokeStyle='#fff';g.lineWidth=2.5;g.beginPath();g.arc(x,y,r,0,7);g.stroke();circle(x-r*.45,y-r*.55,r*.13,'#ffffffcc');
   if(d){g.font='20px sans-serif';g.textAlign='center';g.fillStyle='#000';g.fillText('⭐',x+r*.75,y-r*.65)}}
  g.textAlign='center';trash.forEach((o,i)=>{if(!S.trash.includes(i)){g.font='30px sans-serif';circle(o.x,o.y-9+Math.sin(t*2+i)*5,24,'#ff525255');g.fillStyle='#000';g.fillText(o.e,o.x,o.y+Math.sin(t*2+i)*5)}});
- boy(t);
+ boy(t);birdTank(t);
  // فلش راهنما
  if(mode=='play'){const n=zoneNow(),goal=ZONES[n].list.find(s=>!has(s.id))||trash.find((_,i)=>!S.trash.includes(i));
   if(goal&&Math.abs(goal.x-S.x)>W*.45){const d=goal.x>S.x?1:-1;g.save();g.translate(d>0?cam+W-34:cam+34,200);g.scale(d,1);g.fillStyle='#ffd23f';g.beginPath();g.moveTo(16+Math.sin(t*6)*4,0);g.lineTo(-10,-18);g.lineTo(-10,18);g.fill();g.restore()}}
