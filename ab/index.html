@@ -33,6 +33,16 @@ button{font:800 16px Vazirmatn,Tahoma;border:0;border-radius:99px;padding:9px 18
 svg.cy{width:45%;border-radius:14px;flex:none}
 input{font:800 20px Vazirmatn,Tahoma;text-align:center;width:100%;padding:5px;border-radius:12px;border:3px solid #2fb4d8;user-select:text}
 table{width:100%;border-collapse:collapse;background:#fff;font-size:13px}th{background:#bfeaf7}td,th{border:1px solid #2fb4d8;padding:2px 4px}
+.magic{position:absolute;inset:0;z-index:5;overflow:hidden;display:flex;background:radial-gradient(circle,#2a2f7acc,#070a24f2);animation:fade .3s}
+.rays{position:absolute;left:50%;top:50%;width:200vmax;height:200vmax;margin:-100vmax 0 0 -100vmax;background:repeating-conic-gradient(var(--c) 0 7deg,transparent 7deg 24deg);opacity:.17;animation:spin 14s linear infinite}
+.magic i{position:absolute;left:50%;top:50%;color:var(--c);font-style:normal;font-size:20px;opacity:0;animation:fly 1.6s ease-out infinite;pointer-events:none}
+.prize{margin:auto;position:relative;max-height:100%;overflow:auto;padding:8px 14px;text-align:center;color:#fff;font-weight:800;line-height:1.6;max-width:480px;display:flex;flex-direction:column;align-items:center;gap:5px}
+.orb{width:104px;height:104px;border-radius:50%;font-size:56px;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 35% 30%,#fff,var(--c) 60%,#0000 72%);box-shadow:0 0 34px 12px var(--c);margin:14px;flex:none;animation:pop .9s cubic-bezier(.2,1.8,.4,1),float 2s .9s ease-in-out infinite}
+.prize h2{color:var(--c);text-shadow:0 0 12px #000;font-size:21px}.what{font-size:13px;font-weight:500}
+.pows{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}.pows span{width:92px;font-size:26px;background:#10245a;color:#fff;border:2px solid var(--c);border-radius:12px;padding:3px}.pows small{display:block;font-size:11px}
+@keyframes fade{from{opacity:0}}@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes fly{0%{transform:translate(0,0) scale(.3);opacity:1}100%{transform:translate(var(--x),var(--y)) scale(1.3) rotate(180deg);opacity:0}}
+@keyframes pop{from{transform:scale(0) rotate(-200deg)}}@keyframes float{50%{transform:translateY(-8px)}}
 </style>
 </head>
 <body>
@@ -125,6 +135,32 @@ const finished=()=>ZONES.every((_,n)=>zoneDone(n));
 const save=()=>{try{localStorage.setItem('waterworld',JSON.stringify(S))}catch(e){}};
 const score=id=>Math.max(0,50-5*(S.err[id]||0));
 
+/* ───── قدرت‌های جادویی (جایزه‌ی سؤال‌های جانوران) ───── */
+const POW={clown:['🫧','حباب محافظ','دور تو حبابی می‌سازد که از تو مراقبت می‌کند.','#4fd8ff'],
+white:['✨','ردِ درخشان','راه درست را برایت روشن می‌کند.','#fff27a'],
+tuna:['⚡','سرعت برق','خیلی تند می‌دوی و شنا می‌کنی.','#ffd23f'],
+turtle:['🛡️','سپر لاک‌پشتی','مثل لاک سخت، نگهبان توست.','#5ee08a'],
+crab:['🦀','چنگک پرزور','سنگ‌های سنگین سرِ راه را کنار می‌زنی.','#ff8a5c'],
+shell:['🔮','مروارید دانایی','وقتی سؤال سخت شد، راهنمایی‌ات می‌کند.','#d9b8ff'],
+octo:['🐙','دست‌های کمکی','چند چیز را با هم برمی‌داری.','#ff7ab0'],
+jelly:['💡','نور شب‌تاب','جاهای تاریک را روشن می‌کنی.','#8fb8ff'],
+cuttle:['🌈','لباس رنگین‌کمان','رنگت عوض می‌شود و پنهان می‌شوی.','#c78bff'],
+dolphin:['🎵','آواز دلفین','دوستانت را صدا می‌زنی تا کمک کنند.','#6fe3e0'],
+whale:['💪','نیروی نهنگ','پرش‌های خیلی بلند می‌زنی.','#7aa8ff'],
+orca:['👁️','چشم تیزبین','گنج‌های پنهان را پیدا می‌کنی.','#ffffff']};
+// قدرت‌ها جدا ذخیره می‌شوند تا بازی‌های بعدی هم بتوانند آن‌ها را بخوانند
+const powers=()=>{try{return JSON.parse(localStorage.getItem('magicpowers'))||[]}catch(e){return[]}};
+const grant=ids=>{try{localStorage.setItem('magicpowers',JSON.stringify([...new Set([...powers(),...ids])]))}catch(e){}};
+const mine=()=>ALL.filter(s=>s.animal&&has(s.id)).map(s=>s.id);
+function magic(s){
+ const [e,name,what,col]=POW[s.id],d=document.createElement('div');d.className='magic';d.style.setProperty('--c',col);
+ d.innerHTML=`<div class="rays"></div>${Array.from({length:34},(_,i)=>{const a=i/34*6.283,r=130+Math.random()*260;return `<i style="--x:${Math.cos(a)*r|0}px;--y:${Math.sin(a)*r*.6|0}px;animation-delay:${(Math.random()*1.4).toFixed(2)}s">${['✦','★','✨','•'][i%4]}</i>`}).join('')}
+ <div class="prize"><div class="orb">${e}</div><h2>قدرت جادویی: ${name}</h2><div>تو به یک قدرت جادویی دست پیدا کردی که در جزیره‌های بعدی به کمکت می‌آید!</div><div class="what">${what}</div><button>بگیرمش! ▶</button></div>`;
+ $('game').appendChild(d);
+ [523,659,784,1047,1319,1568,2093].forEach((f,i)=>tone(f,i*.09,.5,'triangle',.18));
+ d.querySelector('button').onclick=()=>{d.remove();next(s.zone)};
+}
+
 /* ───── صدا و رابط ───── */
 function tone(f,at,d,type='sine',v=.2){if(!ac)return;const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+at;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)}
 const good=()=>[659,880,1319].forEach((f,i)=>tone(f,i*.13,i==2?.6:.25,'sine',.25)),bad=()=>{tone(180,0,.3,'sawtooth',.14);tone(130,.3,.45,'sawtooth',.14)};
@@ -149,6 +185,7 @@ function ask(s){
  c.querySelectorAll('button').forEach(b=>b.onclick=()=>{
   if(+b.dataset.k!=s.a){bad();S.err[s.id]=(S.err[s.id]||0)+1;save();b.disabled=true;b.style.opacity=.35;$('m').textContent='دوباره با دقت!';return}
   good();S.done.push(s.id);save();hud();
+  if(s.animal){grant([s.id]);$('ask').hidden=true;return magic(s)}
   c.innerHTML=`${media(s)}<div class="side"><h2>👏 آفرین!</h2>${s.drop!=null?`<div class="tank"><i></i><span id="obj">${s.emoji}</span></div>`:''}<div>${s.fact}</div><button id="c">ادامه ▶</button></div>`;
   if(s.drop!=null)setTimeout(()=>{const o=$('obj');if(o)o.style.top=s.drop?'25px':'88px'},150);
   $('c').onclick=()=>next(s.zone);
@@ -160,8 +197,8 @@ function next(n){
  else if(ZONES[n].trash&&ZONES[n].list.every(s=>has(s.id)))hint('زباله‌ها را از دریا جمع کن!',5);
 }
 function report(){
- good();const total=ALL.reduce((t,s)=>t+score(s.id),0);
- menu(`<h2>🏆 نگهبان دریا!</h2><h3>کارنامه‌ی ${esc(S.name)}</h3><div style="color:#d81f1f;font-weight:800">امتیاز: ${fa(total)} از ${fa(ALL.length*50)}</div><table><tr><th>بخش</th><th>اشتباه</th><th>امتیاز</th></tr>${ZONES.map(z=>`<tr><td>${z.name}</td><td>${fa(z.list.reduce((t,s)=>t+(S.err[s.id]||0),0))}</td><td>${fa(z.list.reduce((t,s)=>t+score(s.id),0))} از ${fa(z.list.length*50)}</td></tr>`).join('')}</table>${ALL.some(s=>S.err[s.id])?`<h3>دوباره تمرین کن</h3><table>${ALL.filter(s=>S.err[s.id]).map(s=>`<tr><td>${s.animal?s.title:s.q}</td><td>${fa(S.err[s.id])}</td></tr>`).join('')}</table>`:'<div>🌟 بدون هیچ اشتباه!</div>'}<div>💧 آب و دریا را پاک نگه داریم.</div><button id="again">شنای دوباره</button>`);
+ good();const Q=ALL.filter(s=>!s.animal),total=Q.reduce((t,s)=>t+score(s.id),0),got=mine();
+ menu(`<h2>🏆 نگهبان دریا!</h2><h3>کارنامه‌ی ${esc(S.name)}</h3><div style="color:#d81f1f;font-weight:800">امتیاز: ${fa(total)} از ${fa(Q.length*50)}</div><table><tr><th>بخش</th><th>اشتباه</th><th>امتیاز</th></tr>${ZONES.map(z=>{const l=z.list.filter(s=>!s.animal);return `<tr><td>${z.name}</td><td>${fa(l.reduce((t,s)=>t+(S.err[s.id]||0),0))}</td><td>${fa(l.reduce((t,s)=>t+score(s.id),0))} از ${fa(l.length*50)}</td></tr>`}).join('')}</table>${Q.some(s=>S.err[s.id])?`<h3>دوباره تمرین کن</h3><table>${Q.filter(s=>S.err[s.id]).map(s=>`<tr><td>${s.q}</td><td>${fa(S.err[s.id])}</td></tr>`).join('')}</table>`:'<div>🌟 بدون هیچ اشتباه!</div>'}<h3>🎁 قدرت‌های جادویی تو (${fa(got.length)})</h3><div class="pows">${got.map(id=>`<span style="--c:${POW[id][3]}">${POW[id][0]}<small>${POW[id][1]}</small></span>`).join('')}</div><div>💧 آب و دریا را پاک نگه داریم.</div><button id="again">شنای دوباره</button>`);
  $('again').onclick=()=>{S={name:S.name,done:[],err:{},trash:[],x:120,y:200};layout();save();intro()};
 }
 function intro(){
@@ -264,7 +301,7 @@ function start(d){
  try{Object.assign(S,JSON.parse(localStorage.getItem('waterworld'))||{})}catch(e){}
  if(!S.name)try{S.name=JSON.parse(localStorage.getItem('scienceisland')).name||''}catch(e){}
  if(d.S)S=d.S;
- layout();save();size();intro();requestAnimationFrame(loop);
+ layout();save();grant(mine());size();intro();requestAnimationFrame(loop);
 }
 window.claude?.hot?.snapshot?.(()=>({S}));
 window.claude?.hot?.ready?window.claude.hot.ready.then(d=>start(d||{})):start({});
