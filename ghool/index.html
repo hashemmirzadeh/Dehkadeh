@@ -282,7 +282,7 @@ function startFight(){
 }
 function nextQ(){
  if(mode!='fight')return;
- if(!B.box.length)B.box=shuffle([...Array(20).keys()]).slice(0,10).map(makeQuestion);
+ if(!B.box.length)B.box=shuffle([...Array(20).keys()].filter(k=>k!=8&&k!=15)).slice(0,10).map(makeQuestion);
  B.q=B.box.shift();B.asked++;B.busy=false;B.gone=[];tone(500,0,.2,'triangle',.15,1000);drawFight();
 }
 function drawFight(){
