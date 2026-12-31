@@ -516,7 +516,7 @@ function greenIsland(){
  [['🦌',.09,310,36],['🐇',.24,356,26],['🦊',.70,330,30],['🐢',.62,372,26],['🐿️',.90,300,24],['🦔',.40,368,24],['🦆',.57,345,24],['🐘',.95,352,42]].forEach(([e,x,y,f],i)=>{c.font=f+'px sans-serif';c.fillStyle='#000';c.fillText(e,R(x),y-Math.abs(Math.sin(t*3+i))*7)});
  for(let i=0;i<8;i++){const x=(rnd(i+70)*W+t*(30+i*7))%(W+60)-30,y=60+rnd(i+71)*120+Math.sin(t*2+i)*14;c.save();c.translate(x,y);c.scale(.55,.55);c.translate(-x,-y);drawBird(x,y);c.restore()}
  c.font='22px sans-serif';for(const [x,y] of [[.2,262],[.78,255]]){c.fillStyle='#000';c.fillText('🪹',R(x),y);c.fillText('🐦',R(x),y-14)}
- person(TEACHER,R(.40),344,132);KIDS.forEach((im,i)=>person(im,R(i<5?.04+i*.066:.46+(i-4)*.082),390,82));
+ person(TEACHER,R(.40),344,132);KIDS.forEach((im,i)=>person(im,R(i<5?.04+i*.066:.46+(i-4)*.082),390-hop(i,14),82));
 }
 function drawBird(x,y){const f=Math.sin(clock*9)*11;c.save();c.translate(x,y);poly([[-6,-2],[-24,-14-f],[6,-4]],'#2f7fd0');disc(0,0,17,'#4cb3f0');disc(3,6,10,'#fff3c4');disc(9,-6,5,'#fff');disc(10,-6,2.6,'#222');poly([[15,-3],[28,1],[15,5]],'#ff9d2e');poly([[-4,2],[-20,8+f],[5,6]],'#6cc8ff');c.restore()}
 const ghoulAt=()=>[arenaCam()+W-362+Math.sin(clock*1.3)*14,AG+2-Math.abs(Math.sin(clock*2.4))*22*(1-(B?B.hurt:0))];
