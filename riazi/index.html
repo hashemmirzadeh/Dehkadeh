@@ -350,10 +350,21 @@ function leaveCastle(done){
  const d=document.querySelectorAll('#door path'),boy=document.getElementById('cboy');
  d.forEach(p=>p.style.transform='scaleX(.12)');
  setTimeout(()=>{boy.style.opacity=1;boy.style.height='52%';boy.style.bottom='4%'},700);
- setTimeout(()=>{const b=guideBird(false);b.talk(['از قلعه‌ی دانش بیرون آمدی! 👏','من همراهت هستم. حالا ماجرای عددها شروع می‌شود. 🔢'],()=>{b.remove();document.getElementById('castle').remove();done()})},3200);
+ setTimeout(()=>{const b=guideBird(false);b.talk(['از قلعه‌ی دانش بیرون آمدی! 👏','من همراهت هستم. هر وقت کمک خواستی، روی من ضربه بزن تا راهنمایی‌ات کنم. 👆','حالا ماجرای عددها شروع می‌شود. 🔢'],()=>{b.remove();document.getElementById('castle').remove();done()})},3200);
 }
 function fullscreen(){const e=document.documentElement;
  try{(e.requestFullscreen||e.webkitRequestFullscreen)?.call(e)?.then?.(()=>screen.orientation?.lock?.('landscape').catch(()=>{}),()=>{})}catch(x){}}
+// ضربه روی پرنده: راهنمایی کوچک متناسب با جای پسرک و نوع سؤال
+function birdHelp(){
+ if(idx>=N)return 'آفرین! حالا به طرف قلعه‌ی دانش بدو. 🏰';
+ const q=Q[idx],type=q[4],d=q[0].match(/[۰-۹]+/g)||[];
+ if(p.x<idx*STEP+250)return 'برو زیر جعبه‌ها و با سر بزن! 📦';
+ if(type=='add')return d.length>1?`${d[0]} انگشت و ${d[1]} انگشت را بشمار.`:'هر دو دسته را با هم بشمار.';
+ if(type=='sub')return d.length>1?`از ${d[0]}، ${d[1]} تا به عقب بشمار.`:'از عدد اول به عقب بشمار.';
+ return{count:'انگشتت را روی تک‌تک شکل‌ها بگذار و بشمار.',order:'عددها را از یک، پشت سر هم بگو.',compare:'کدام را دیرتر می‌شماریم؟ فکر کن.',shape:'گوشه‌های هر شکل را بشمار.',pattern:'الگو را بلند بخوان؛ چه چیزی تکرار می‌شود؟',sym:'فکر کن جلوی آینه ایستاده‌ای.',board:'رنگ خانه‌های کنارِ جای خالی را ببین.'}[type]||HINT[type]||'سؤال را یک بار دیگر آرام بخوان.';
+}
+addEventListener('pointerdown',e=>{if(!play||e.target.closest('button'))return;const t=innerHeight>innerWidth,gx=t?e.clientY:e.clientX,gy=t?innerWidth-e.clientX:e.clientY;
+ const bx=(bird.x-cam)*s,by=H*.8-G*s+bird.y*s;if(Math.hypot(gx-bx,gy-by)<Math.max(34,30*s))tell(birdHelp(),5)},true);
 function resume(){$('veil').hidden=true;play=true;document.activeElement.blur();hud()}
 function finish(){
  good();

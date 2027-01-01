@@ -70,6 +70,34 @@ table{width:100%;border-collapse:collapse;background:#fff;font-size:13px}th{back
 <div style="height:5px;background:#e8e2d2;border-radius:9px;margin-top:9px;overflow:hidden"><div style="height:100%;background:#e0a63a;animation:copyr 7s linear forwards"></div></div>
 </div><style>@keyframes copyr{from{width:0}to{width:100%}}</style></div>
 <script>setTimeout(()=>document.getElementById('copyr').remove(),7000)</script>
+<style>
+.gb{position:fixed;z-index:80;inset:0;pointer-events:none;direction:rtl;font-family:Vazirmatn,Tahoma,sans-serif}
+#game .gb{position:absolute}
+.gb.modal{pointer-events:auto;background:#0b1b3a99}
+.gbw{position:absolute;right:8px;top:40px;display:flex;flex-direction:row;align-items:flex-start;gap:12px}
+.gb.modal .gbw{right:50%;top:50%;transform:translate(50%,-50%);width:min(94%,440px);justify-content:center}
+.gbw svg{width:64px;flex:none;animation:gbf 1.6s ease-in-out infinite;pointer-events:auto}
+.gbc{position:relative;pointer-events:auto;background:#fff;color:#2b1406;border:3px solid #2f7fd0;border-radius:26px;padding:8px 14px;font-weight:800;font-size:13px;line-height:1.8;text-align:center;max-width:240px;box-shadow:0 6px 16px #0006}
+.gb.modal .gbc{max-width:330px;font-size:15px}
+.gbc:after,.gbc:before{content:"";position:absolute;background:#fff;border:3px solid #2f7fd0;border-radius:50%;width:10px;height:10px;right:-15px;top:22px}
+.gbc:before{width:5px;height:5px;right:-24px;top:34px}
+.gbc:empty{display:none}
+.gbc button{display:inline-block;margin-top:6px;font:800 14px Vazirmatn,Tahoma;border:0;border-radius:99px;padding:5px 20px;background:#ffd23f;color:#3a2400;box-shadow:0 3px 0 #b88a00}
+@keyframes gbf{50%{transform:translateY(-9px)}}
+</style>
+<script>
+// پرنده‌ی راهنما: پیام‌ها در ابر فکری
+function guideBird(modal){
+ const el=document.createElement('div');el.className='gb'+(modal?' modal':'');
+ el.innerHTML='<div class="gbw"><svg viewBox="-40 -40 80 70" aria-label="پرنده‌ی راهنما"><path d="M-6-2L-30-22L8-6z" fill="#2f7fd0"/><circle r="20" fill="#4cb3f0"/><circle cx="3" cy="7" r="12" fill="#fff3c4"/><circle cx="9" cy="-7" r="7" fill="#fff"/><circle cx="11" cy="-7" r="3.5" fill="#222"/><path d="M17-3L34 2L17 8z" fill="#ff9d2e"/><path d="M-4 3L-24 12L6 8z" fill="#6cc8ff"/></svg><div class="gbc"></div></div>';
+ (document.getElementById('game')||document.body).appendChild(el);
+ const c=el.querySelector('.gbc');let timer;
+ return {el,
+  say(t,sec){clearTimeout(timer);c.innerHTML=t;timer=setTimeout(()=>c.innerHTML='',(sec||5)*1000)},
+  talk(lines,done){const step=i=>{if(i>=lines.length){c.innerHTML='';return done&&done()}c.innerHTML=lines[i]+'<br><button>'+(i<lines.length-1?'بعدی':'باشه')+' ▶</button>';c.querySelector('button').onclick=()=>step(i+1)};step(0)},
+  remove(){el.remove()}};
+}
+</script>
 
 <div id="rot" style="position:fixed;inset:0;z-index:99;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;background:#10243f;color:#fff;text-align:center;direction:rtl;font-family:Vazirmatn,Tahoma,sans-serif;line-height:1.9">
 <div style="font-size:64px">📱🔒</div>
@@ -138,7 +166,7 @@ const burst=(x,y,n,col,v=260,g=500)=>{for(let i=0;i<n;i++){const a=Math.random()
 /* ───── کارت‌ها ───── */
 function card(h,wide){mode='menu';key={};$('card').className='card'+(wide?' wide':'');$('card').innerHTML=h;$('veil').hidden=false;$('veil').scrollTop=0;pads(false)}
 const pads=v=>['L','R','J'].forEach(i=>$(i).hidden=!v);
-function play(){$('veil').hidden=true;$('fight').hidden=true;mode='play';pads(true);hud()}
+function play(){ctx='';$('veil').hidden=true;$('fight').hidden=true;mode='play';pads(true);hud()}
 /* ───── ابرهای گفتگو ───── */
 let bubbles=[];
 // جای هر ابر با تابعی در مختصات جهان داده می‌شود
@@ -189,6 +217,7 @@ function makeMirror(){ // ۴ ردیف × ۶ ستون؛ نیمه‌ی راست آ
 }
 let PZ=null;
 function puzzle(n){
+ ctx=n==1?'mirror':'sudoku';
  const d=n==1?makeMirror():makeSudoku(n?7:5),left=new Set(d.holes);let wrong=0,sel=null;PZ={d,left};
  const title=['🧩 سودوکوی رنگی','🪞 تقارن رنگ‌ها','🧩 سودوکوی رنگیِ سخت‌تر'][n];
  const rule=n==1?'طرف راست باید مثل آینه‌ی طرف چپ باشد.':'در هر ردیف، ستون و خانه‌ی چهارتایی، هر رنگ فقط یک بار.';
@@ -228,6 +257,7 @@ const useItem=k=>{if(!count(k))return false;S.used[k]=(S.used[k]||0)+1;save();to
 
 /* ───── جعبه‌ی جمع و نردبان ───── */
 function ladderPuzzle(i){
+ ctx='ladder';
  const L=LADDERS[i],N=L.n,rows=N+1;let wrong=0,sel=null;const val=Array(rows*2).fill(null);
  card(`<style>#card{gap:3px;padding:6px 12px}</style><h3>📦 جعبه‌ی چوبیِ ${['اول','دوم','سوم'][i]}</h3><div style="font-weight:800;font-size:13px">همه‌ی جمع‌های دو عدد که جوابشان <span style="font-size:19px;color:#c81e1e">${fa(N)}</span> می‌شود را بساز.</div><div class="rows" style="--c:${rows>3?2:1}">${Array.from({length:rows},(_,r)=>`<div class="row"><div class="slot" data-i="${r*2}"></div>+<div class="slot" data-i="${r*2+1}"></div>= ${fa(N)}</div>`).join('')}</div><div class="nums">${[0,1,2,3,4,5,6,7,8,9].map(v=>`<div class="num" data-v="${v}">${fa(v)}</div>`).join('')}</div><div style="display:flex;gap:10px"><button id="ok">تأیید ✔</button><button id="lh">🔮 کمک (${fa(count('hint'))})</button></div><div id="lm" style="font-weight:800;color:#c81e1e;font-size:12px;min-height:1.4em"></div>`,true);
  const slots=[...document.querySelectorAll('.slot')],rowEls=[...document.querySelectorAll('.row')];
@@ -292,7 +322,7 @@ function startFight(){
 }
 function nextQ(){
  if(mode!='fight')return;
- if(!B.box.length)B.box=shuffle([...Array(20).keys()].filter(k=>k!=8&&k!=15)).slice(0,10).map(makeQuestion);
+ if(!B.box.length)B.box=shuffle([...Array(20).keys()].filter(k=>k!=8&&k!=15)).slice(0,10).map(k=>({...makeQuestion(k),k}));
  B.q=B.box.shift();B.asked++;B.busy=false;B.gone=[];tone(500,0,.2,'triangle',.15,1000);drawFight();
 }
 function drawFight(){
@@ -345,7 +375,20 @@ function winStep(dt){
  if(w.phase=='plant'&&w.t>6){w.phase='green';w.t=0;good();hint('',0)}
  if(w.phase=='green'&&w.t>1.2&&!w.said){w.said=true;bubble('🐦 پرنده‌ی راهنما',`چه جزیره‌ی سبز و قشنگی! حیوانات و پرنده‌ها به خانه برگشتند. آفرین ${esc(S.name)}! 💚`,()=>[cam+W*.5,190-camY],0,()=>finalCard())}
 }
-function reset(){B=null;W2=null;anim=null;camY=0;hush();p={x:90,y:G,vx:0,vy:0,face:1,walk:0,ground:true};safe=90;cam=0;rocks=[];parts=[];mode='menu'}
+// راهنمای کوچکِ پرنده، متناسب با مرحله و سؤال
+let ctx='',helper=null;
+const QTIP={0:'با انگشت‌هایت روی هم بشمار.',1:'از عدد اول به عقب بشمار.',2:'از عدد اول بشمار تا به جواب برسی.',3:'کدام را دیرتر می‌شماریم؟',4:'کدام را زودتر می‌شماریم؟',5:'یکی بیشتر می‌شود.',6:'یکی کمتر می‌شود.',7:'انگشتت را روی تک‌تکشان بگذار.',9:'ضلع‌ها، خط‌های دور شکل‌اند.',10:'چند تا کم کنی به عدد آخر می‌رسی؟',11:'هر دو دسته را پشت سر هم بشمار.',12:'دو دستت را مثل هم باز کن.',13:'اول دو تا را جمع کن، بعد سومی را.',14:'از عدد اول یکی جلو برو.',16:'سیب گرفتن یعنی بیشتر شدن.',17:'پریدن یعنی کم شدن.',18:'ده انگشت داری؛ چند تا باقی می‌ماند؟',19:'هر پرنده دو تا؛ دوتا دوتا بشمار.'};
+function birdHelp(){
+ if(mode=='fight')return B&&B.q?QTIP[B.q.k]||'سؤال را آرام دوباره بخوان.':'آماده باش!';
+ if(mode=='menu')return ctx=='sudoku'?'ردیفی را پیدا کن که فقط یک چاله دارد.':ctx=='mirror'?'هم‌فاصله از آینه، آن طرف را ببین.':ctx=='ladder'?'از ۰ شروع کن، بعد ۱، و به همین ترتیب.':'آرام بخوان و بعد دکمه را بزن.';
+ if(mode=='climb')return 'از نردبان بالا برو؛ آفرین!';
+ return S.lad==3?'برو جلو؛ غول همین نزدیکی است. نترس!':S.stage<3?'از روی گدازه‌ها بپر تا به جعبه‌ها برسی.':'به طرف جعبه‌ی چوبی برو.';
+}
+function helpBird(){
+ if(!helper){helper=guideBird(false);const svg=helper.el.querySelector('svg');svg.style.width='48px';svg.onclick=()=>helper.say('<small>🐦 از دور:</small><br>'+birdHelp(),5)}
+ return helper;
+}
+function reset(){ctx='';B=null;W2=null;anim=null;camY=0;hush();p={x:90,y:G,vx:0,vy:0,face:1,walk:0,ground:true};safe=90;cam=0;rocks=[];parts=[];mode='menu'}
 
 /* ───── حرکت ───── */
 function step(dt){
@@ -571,6 +614,7 @@ function fightScene(){
 function render(){
  c.setTransform(scale,0,0,scale,0,0);c.direction='rtl';
  if(W2&&W2.phase=='green'){greenIsland();return}
+ {const on=['play','fight','climb'].includes(mode)||(mode=='menu'&&['sudoku','mirror','ladder'].includes(ctx)&&!$('veil').hidden);if(on)helpBird();if(helper)helper.el.style.display=on?'':'none'}
  if(!W2){const want=B?END-W*.16:Math.max(0,p.x-W*.36);cam+=(want-cam)*.09;const ty=mode=='climb'&&anim?G-p.y:elevAt(p.x);camY+=(ty-camY)*.08}
  if(shake)c.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);
  background();c.save();c.translate(-cam,camY);ground();
