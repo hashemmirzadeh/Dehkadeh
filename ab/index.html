@@ -124,6 +124,8 @@ function collect(i){if(has(i))return false;D=load();(D.got[cfg.game]=D.got[cfg.g
 function useShield(){if(!cfg.shield)return false;cfg.shield=false;show();return true}
 const show=()=>{if(badge)badge.innerHTML=`<img src="${COIN}" alt="سکه"><b>${fa(D.coins)}</b>${cfg.shield?' 💧':''}`};
 
+/* شروعِ دوباره: سکه‌های همین بازی از موجودی کم و دوباره قابلِ جمع‌کردن می‌شوند */
+function reset(){D=load();D.coins=Math.max(0,D.coins-got().length);delete D.got[cfg.game];cfg.shield=false;save();show()}
 const CSS=`
 .gb:not(.modal) .gbw{top:46px}
 .sx{position:absolute;z-index:70;top:6px;display:flex;gap:6px;align-items:center;direction:rtl;font-family:Vazirmatn,Tahoma,sans-serif}
@@ -189,7 +191,7 @@ function settings(){
  el.querySelector('.x').onclick=()=>location.href=HOME;
  el.querySelector('.r').onclick=()=>{el.innerHTML='<h3>بازی از اول شروع شود؟</h3><button class="y">بله، از اول</button><button class="n">نه، برگرد</button>';
   el.querySelector('.n').onclick=settings;
-  el.querySelector('.y').onclick=()=>{(cfg.keys||[]).forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});D=load();delete D.got[cfg.game];save();cfg.noSave?.();location.reload()}};
+  el.querySelector('.y').onclick=()=>{(cfg.keys||[]).forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});reset();cfg.noSave?.();location.reload()}};
 }
 function init(c){
  cfg=c||{};
@@ -206,7 +208,7 @@ function init(c){
 }
 const color=hex=>{const F=FITS.find(f=>f[0]==D.fit);if(!F)return hex;const r=parseInt(hex.slice(1,3),16),g=parseInt(hex.slice(3,5),16),b=parseInt(hex.slice(5,7),16),mx=Math.max(r,g,b),c=mx-Math.min(r,g,b),S=Math.min(1,c/mx*F[4]),V=Math.min(1,mx/255*F[5]),H2=F[3];
  return '#'+[5,3,1].map(n=>{const k=(n+H2/60)%6;return Math.round(255*(V-V*S*Math.max(0,Math.min(k,4-k,1)))).toString(16).padStart(2,'0')}).join('')};
-window.Shop={color,hat:()=>D.hat,init,dress,has,collect,useShield,coin,count:k=>load().pow[k]||0,take:k=>{D=load();if(!D.pow[k])return false;D.pow[k]--;save();return true},open:()=>shop()};
+window.Shop={reset,color,hat:()=>D.hat,init,dress,has,collect,useShield,coin,count:k=>load().pow[k]||0,take:k=>{D=load();if(!D.pow[k])return false;D.pow[k]--;save();return true},open:()=>shop()};
 })();
 </script><!--/shop-->
 <!-- © ۱۴۰۵ ساناز رضاپور — کلیه‌ی حقوق محفوظ است. کپی‌برداری، تغییر و انتشار بدون اجازه‌ی کتبی ممنوع است. -->
@@ -381,7 +383,7 @@ function report(){
  good();const Q=ALL.filter(s=>!s.animal),total=Q.reduce((t,s)=>t+score(s.id),0),got=mine();
  menu(`<h2>🏆 نگهبان دریا!</h2><h3>کارنامه‌ی ${esc(S.name)}</h3><div style="color:#d81f1f;font-weight:800">امتیاز: ${fa(total)} از ${fa(Q.length*50)}</div><table><tr><th>بخش</th><th>اشتباه</th><th>امتیاز</th></tr>${ZONES.map(z=>{const l=z.list.filter(s=>!s.animal);return `<tr><td>${z.name}</td><td>${fa(l.reduce((t,s)=>t+(S.err[s.id]||0),0))}</td><td>${fa(l.reduce((t,s)=>t+score(s.id),0))} از ${fa(l.length*50)}</td></tr>`}).join('')}</table>${Q.some(s=>S.err[s.id])?`<h3>دوباره تمرین کن</h3><table>${Q.filter(s=>S.err[s.id]).map(s=>`<tr><td>${s.q}</td><td>${fa(S.err[s.id])}</td></tr>`).join('')}</table>`:'<div>🌟 بدون هیچ اشتباه!</div>'}<h3>🎁 قدرت‌های جادویی تو (${fa(got.length)})</h3><div class="pows">${got.map(id=>`<span style="--c:${POW[id][3]}">${POW[id][0]}<small>${POW[id][1]}</small></span>`).join('')}</div><div>💧 آب و دریا را پاک نگه داریم.</div><button id="exit">🌋 از آب بیرون برو: جزیره‌ی غول ریاضی</button><button id="again">شنای دوباره</button>`);
  $('exit').onclick=surface;
- $('again').onclick=()=>{S={name:S.name,done:[],err:{},trash:[],x:120,y:200};layout();save();intro()};
+ $('again').onclick=()=>{Shop.reset();S={name:S.name,done:[],err:{},trash:[],x:120,y:200};layout();save();intro()};
 }
 // پسرک از آب بیرون می‌آید و وارد جزیره‌ی غول ریاضی می‌شود
 const GHOUL='https://hashemmirzadeh.github.io/Dehkadeh/ghool/';
