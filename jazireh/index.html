@@ -632,7 +632,7 @@ function bird(){if(guide)return;guide=guideBird(false);guide.el.querySelector('.
 // راهنمایی کوچک متناسب با جای پسرک و سؤال
 function birdHelp(){
  if(mode=='ask'&&!S.done.includes(focus))return['وقتی کشاورز آن را برمی‌دارد، باید خاک را هم کنار بزند؟ 🤔','به قسمتی فکر کن که گیاه را راست نگه می‌دارد. 🤔','ببین کدام قسمتش معمولاً دانه دارد. 🤔','از خودت بپرس: تا حالا آن را سر سفره دیده‌ای؟ 🤔','به قسمت‌های پهن و سبزش نگاه کن. 🤔'][P[focus][1]];
- if(S.done.length==N)return 'دکمه‌ی شیرجه را بزن تا با هم برویم زیر آب. 🤿';
+ if(S.done.length==N)return 'همه‌ی گیاه‌ها را شناختی! دریا به‌زودی باز می‌شود. 🌊';
  if(mode=='play'&&near>=0)return 'به گیاه رسیدی! دکمه‌ی «بررسی» را بزن. 🔍';
  return `نقطه‌های زردِ نقشه را دنبال کن. هنوز ${fa(N-S.done.length)} گیاه مانده. 🗺️`;}
 function intro(){
@@ -661,8 +661,8 @@ function ask(i){
 function report(){
  good();
  const total=P.reduce((t,_,i)=>t+score(i),0);
- menu(`<h2>🏆 کاوشگر جزیره!</h2><h3>کارنامه‌ی ${esc(S.name)}</h3><div style="color:#d81f1f;font-weight:800">امتیاز: ${fa(total)} از ${fa(N*50)}</div><table><tr><th>گیاه</th><th>اشتباه</th><th>امتیاز</th></tr>${ORD.map(k=>`<tr><th colspan="3">${CAT[k]}</th></tr>`+P.map((p,i)=>p[1]==k?`<tr><td>${p[0]}</td><td>${fa(S.err[i]||0)}</td><td>${fa(score(i))}</td></tr>`:'').join('')).join('')}</table><div>🚫 هیچ گیاه ناشناسی را نچش.</div>${suit(N,80)}<b>لباس غواصی کامل شد!</b><button id="dive">🤿 بپوش و شیرجه بزن</button><button id="again">گشت دوباره</button>`);
- $('dive').onclick=dive;
+ menu(`<h2>🏆 کاوشگر جزیره!</h2><h3>کارنامه‌ی ${esc(S.name)}</h3><div style="color:#d81f1f;font-weight:800">امتیاز: ${fa(total)} از ${fa(N*50)}</div><table><tr><th>گیاه</th><th>اشتباه</th><th>امتیاز</th></tr>${ORD.map(k=>`<tr><th colspan="3">${CAT[k]}</th></tr>`+P.map((p,i)=>p[1]==k?`<tr><td>${p[0]}</td><td>${fa(S.err[i]||0)}</td><td>${fa(score(i))}</td></tr>`:'').join('')).join('')}</table><div>🚫 هیچ گیاه ناشناسی را نچش.</div>${suit(N,80)}<b>لباس غواصی کامل شد!</b><button disabled>ورود به دریا 🔒</button><div style="font-weight:800;color:#2f7d3a">به‌زودی خانم معلم دریا را برای ورود غواصان کوچک آماده می‌کند 🌊</div><button id="again">گشت دوباره</button>`);
+ 
  $('again').onclick=()=>{Shop.reset();S={name:S.name,done:[],err:{}};pull={};pos=[0,3];buildBoy();save();intro()};
 }
 

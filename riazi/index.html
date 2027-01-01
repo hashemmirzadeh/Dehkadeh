@@ -486,8 +486,8 @@ function voyage(dt){
  bird.x+=(p.x-80-bird.x)*Math.min(1,dt*3);bird.y+=(G-190+Math.sin(clock*3)*12-bird.y)*Math.min(1,dt*3);
  if(sail>9&&!arrived){arrived=true;good();party(x+80,260);
   try{if(!localStorage.getItem('scienceisland'))localStorage.setItem('scienceisland',JSON.stringify({name,done:[],err:{}}))}catch(e){}
-  card(`<h2>🏝️ به جزیره‌ی گیاه‌شناسی رسیدیم!</h2><button class="go" disabled>ورود به جزیره 🔒</button><div style="font-weight:800;color:#2f7d3a">به‌زودی خانم معلم جزیره را برای ورود کاوشگران کوچک آماده می‌کند 🌿</div><button id="again">بازی ریاضی از اول</button>`);
-  $('again').onclick=restart;}
+  card(`<h2>🏝️ به جزیره‌ی گیاه‌شناسی رسیدیم!</h2><button id="isle">🏝️ ورود به جزیره</button><button id="again">بازی ریاضی از اول</button>`);
+  $('isle').onclick=()=>location.href='https://hashemmirzadeh.github.io/Dehkadeh/jazireh/';$('again').onclick=restart;}
  for(const b of bits){b.t-=dt;b.vy+=700*dt;b.x+=b.vx*dt;b.y+=b.vy*dt}bits=bits.filter(b=>b.t>0);
 }
 function restart(...a){Shop.reset();try{localStorage.removeItem('mathquest')}catch(e){}return restart0(...a)}
