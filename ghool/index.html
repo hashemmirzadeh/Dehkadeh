@@ -95,16 +95,24 @@ function hat(g,id,cx,y,w){
  if(id=='beanie'){dome('#1e88e5',76);P('M-92 8Q0 -20 92 8L88 -22Q0 -48 -88 -22Z','#90caf9');O(0,-96,17,17,'#fff')}
  if(id=='straw'){O(0,0,106,19,'#f6d277');dome('#f9dc8c',56);P('M-83 -20Q0 -42 83 -20L85 -4Q0 -27 -85 -4Z','#d84315')}
  if(id=='flower'){P('M-94 0Q0 -40 94 0L92 12Q0 -26 -92 12Z','#43a047');[['#ff5a8a',-76,0],['#ffd23f',-40,-14],['#fff',0,-20],['#b388ff',40,-14],['#ff8a65',76,0]].forEach(([c,x,yy])=>{for(let k=0;k<5;k++)O(x+Math.cos(k*1.26)*11,yy+Math.sin(k*1.26)*11,9,9,c);O(x,yy,7,7,'#ffb300')})}
- if(id=='explorer'){O(0,0,103,17,'#b9a36a');dome('#cdb87e',74);P('M-82 -24Q0 -46 82 -24L85 -6Q0 -28 -85 -6Z','#6d4c2a');O(0,-34,15,15,'#ffd23f')}
- if(id=='grad'){P('M-70 6Q0 -14 70 6L62 -34Q0 -52 -62 -34Z','#1c2340');P('M-102 -42L0 -82L102 -42L0 -8Z','#263159');P('M0 -44Q70 -40 92 -24L94 14','transparent');O(95,20,9,14,'#ffd23f')}
+ if(id=='explorer'){O(0,0,103,17,'#b9a36a');dome('#cdb87e',74);P('M-82 -24Q0 -46 82 -24L85 -6Q0 -28 -85 -6Z','#6d4c2a');O(0,-34,18,18,'#cfd8dc');O(0,-34,10,10,'#fff59d')}
+ if(id=='grad'){dome('#1c2340',52);P('M-70 6Q0 -14 70 6L62 -34Q0 -52 -62 -34Z','#1c2340');P('M-102 -42L0 -82L102 -42L0 -8Z','#263159');P('M0 -44Q70 -40 92 -24L94 14','transparent');O(95,20,9,14,'#ffd23f')}
  if(id=='pirate'){P('M-104 4Q-90 -60 -50 -58Q0 -104 50 -58Q90 -60 104 4Q0 -34 -104 4Z','#222a38');P('M-112 0Q0 -38 112 0','transparent');O(0,-48,17,16,'#fff');O(-7,-50,4,4,'#222');O(7,-50,4,4,'#222')}
- if(id=='wizard'){P('M-74 0Q-30 -50 -6 -96Q20 -104 62 -82Q32 -80 30 -66Q46 -30 78 0Z','#5e35b1');O(0,0,104,15,'#4527a0');P('M-6 -62l7 13 15 2-11 10 3 15-14-8-14 8 3-15-11-10 15-2Z','#ffd23f',false)}
+ if(id=='wizard'){dome('#5e35b1',54);P('M-74 0Q-30 -50 -6 -96Q20 -104 62 -82Q32 -80 30 -66Q46 -30 78 0Z','#5e35b1');O(0,0,104,15,'#4527a0');P('M-6 -62l7 13 15 2-11 10 3 15-14-8-14 8 3-15-11-10 15-2Z','#ffd23f',false)}
  if(id=='crown'){P('M-82 4L-94 -76L-46 -36L0 -92L46 -36L94 -76L82 4Q0 -20 -82 4Z','#ffca28');O(0,-30,13,13,'#e53935');O(-48,-20,9,9,'#29b6f6');O(48,-20,9,9,'#66bb6a')}
  g.restore();
 }
 
 /* پوشاندنِ لباس و کلاه روی تصویرِ پسرک */
-const cache={},image=u=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=u});
+const cache={},image=u=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>(i.decode?i.decode().catch(()=>{}):Promise.resolve()).then(()=>ok(i));i.onerror=no;i.src=u});
+const empty=x=>{const d=x.getImageData(0,0,x.canvas.width,x.canvas.height).data;for(let i=3;i<d.length;i+=64)if(d[i]>200)return false;return true};
+/* موهای بالای لبه‌ی کلاه پاک می‌شود و زیرِ کلاه موی کوتاه و مرتب می‌نشیند تا کلاه روی سر بنشیند */
+function wear(x,id,cx,y,w){
+ const u=w/200,W=x.canvas.width;
+ x.save();x.globalCompositeOperation='destination-out';x.beginPath();x.moveTo(0,0);x.lineTo(W,0);x.lineTo(W,y+3*u);x.lineTo(cx+86*u,y+3*u);x.quadraticCurveTo(cx,y-19*u,cx-86*u,y+3*u);x.lineTo(0,y+3*u);x.fill();x.restore();
+ x.save();x.translate(cx,y);x.scale(u,u);x.fillStyle='#3b2a23';x.fill(new Path2D('M-86 4C-90 -44 -52 -60 0 -60S90 -44 86 4Q0 -18 -86 4Z'));x.restore();
+ hat(x,id,cx,y,w);
+}
 function recolor(x,W,H,fit,from){
  const F=FITS.find(f=>f[0]==fit);if(!F)return;const y0=Math.round(H*from),d=x.getImageData(0,y0,W,H-y0),p=d.data;
  for(let i=0;i<p.length;i+=4){if(!p[i+3])continue;const r=p[i],g=p[i+1],b=p[i+2],mx=Math.max(r,g,b),mn=Math.min(r,g,b),c=mx-mn;
@@ -114,14 +122,15 @@ function recolor(x,W,H,fit,from){
  x.putImageData(d,0,y0);
 }
 // part: full | body | ll rl la ra | hero (بدنِ سه‌رخ) | limb
-async function dress(url,part,box){
+async function dress(url,part,box,tries=0){
  const fit=D.fit,h=['full','body','hero'].includes(part)?D.hat:'';
  if(!fit&&!h)return url;
  const key=part+'|'+fit+'|'+h+'|'+url.length+url.slice(-40);
  return cache[key]||(cache[key]=image(url).then(im=>{
   const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const x=c.getContext('2d');x.drawImage(im,0,0);
+  if(empty(x)){delete cache[key];return tries<6?new Promise(r=>setTimeout(r,250)).then(()=>dress(url,part,box,tries+1)):url} // تصویر هنوز آماده نیست: بدون تغییر نشان بده، نه کلاهِ تنها
   recolor(x,c.width,c.height,fit,part=='full'||part=='body'?.57:part=='hero'?.68:0);
-  if(h){if(part=='hero')hat(x,h,18-box[0],-292-box[1],212);else hat(x,h,c.width*.49,c.height*.243,c.width*.96)}
+  if(h){if(part=='hero')wear(x,h,18-box[0],-292-box[1],212);else wear(x,h,c.width*.49,c.height*.243,c.width*.96)}
   return c.toDataURL('image/webp',.92)}));
 }
 
